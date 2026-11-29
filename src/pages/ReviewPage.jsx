@@ -29,6 +29,14 @@ function ReviewPage({ courses }) {
 	const [newReview, setNewReview] = useState("");
 	// State for the rating stars with default of 0 filled stars (stores the rating from the selected stars)
 	const [newStars, setNewStars] = useState(0);
+	// State for which section the review is about (stores the section's CRN, "" = whole course)
+	const [newSection, setNewSection] = useState("");
+
+	// Turns a CRN into a label like "Lecture 001" for showing on review cards
+	function sectionLabel(crn) {
+		const section = (courseReview.sections || []).find((s) => s.crn === crn);
+		return section ? `${section.type} ${section.sectionNumber}` : "";
+	}
 
 	// Calculating the average rating
 	const reviewCount = reviews.length;
@@ -116,7 +124,8 @@ function ReviewPage({ courses }) {
 			date: new Date().toLocaleDateString(),
 			stars: newStars,
 			tags: selectedTags,
-			name: "Anonymous"
+			name: "Anonymous",
+			section: newSection || null
 		};
 
 		// Add the new review to the existing list
@@ -130,6 +139,7 @@ function ReviewPage({ courses }) {
 		setErrorMessage("");
 		setSelectedTags([]);
 		setNewStars(0);
+		setNewSection("");
 	}
 
 	return (
@@ -216,6 +226,25 @@ function ReviewPage({ courses }) {
 				{/* Header */}
 				<div className="bg-white border border-base-300 p-8 rounded-xl shadow-sm w-full">
 					<h2 className="text-2xl font-semibold mb-3">Write a Review</h2>
+
+					{/* Dropdown to pick which section the review is for */}
+					<h3 className="font-semibold mb-3">
+						Section
+					</h3>
+					<select
+						aria-label="Section"
+						className="select select-bordered w-full mb-6"
+						value={newSection}
+						onChange={(e) => setNewSection(e.target.value)}
+					>
+						<option value="">Whole course (no specific section)</option>
+						{(courseReview.sections || []).map((section) => (
+							<option key={section.crn} value={section.crn}>
+								{section.type} {section.sectionNumber} · {section.instructor}
+							</option>
+						))}
+					</select>
+
 					<h3 className="font-semibold mb-3">
 						Rate This Course
 					</h3>
@@ -305,8 +334,11 @@ function ReviewPage({ courses }) {
 										{"★".repeat(review.stars)}{"☆".repeat(5 - review.stars)}
 									</span>
 								</div>
-								{/*Add the date to the rating card*/}
-								<p className="text-base-content/70 text-sm mb-2">{review.date}</p>
+								{/*Add the date (and section, if there is one) to the rating card*/}
+								<p className="text-base-content/70 text-sm mb-2">
+									{review.date}
+									{review.section && sectionLabel(review.section) ? ` · ${sectionLabel(review.section)}` : ""}
+								</p>
 
 								{/*Add the student review to the rating card*/}
 

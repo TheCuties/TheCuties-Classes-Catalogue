@@ -1,11 +1,29 @@
 
-// SearchBar shows the text input that will later be used to search courses by course code or title.
-// It is only the UI for now.
-// CoursesPage can pass value/onChange props here. but that's for m3 :)
-
 function SearchBar() {
   return (
-    <label className="input input-bordered flex items-center gap-2 flex-1 min-w-0">
+    // The label groups the search icon and input together
+    // DaisyUI classes style the input and make it expand to fill available space
+    <label className="input input-bordered flex w-full flex-1 items-center gap-3 bg-base-100 focus-within:outline-primary">
+
+      {/* Search icon */}
+      {/* Drawing the magnifying glass beside the search input */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="h-5 w-5 text-base-content/50"
+        aria-hidden="true"
+      >
+        {/* Drawing the circular part of the magnifying glass */}
+        <circle cx="11" cy="11" r="7" />
+
+        {/* Drawing the handle of the magnifying glass */}
+        <path d="m20 20-4-4" />
+      </svg>
+
+      {/* Search input where users can type a course code or course title */}
       <input
         type="search"
         className="grow"
@@ -16,4 +34,5 @@ function SearchBar() {
   );
 }
 
+// Making SearchBar available to other components, such as CoursesPage
 export default SearchBar;

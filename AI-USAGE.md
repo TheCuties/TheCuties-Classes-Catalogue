@@ -70,7 +70,7 @@ Also drop a marker where the code lives: `// AI-assisted - see AI-USAGE.md #<n>`
 - **Prompt (verbatim):**
 
   ```
- Can you edit the file to format the page better
+   Can you edit the file to format the page better
   ```
 
 - **What it produced & what I changed:** 

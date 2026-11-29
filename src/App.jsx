@@ -43,6 +43,9 @@ export default function App() {
         const favourites = JSON.parse(localStorage.getItem("favourites")) || [];
         const added = JSON.parse(localStorage.getItem("added")) || [];
 
+        // Chosen section for each type, per course: { courseId: { Lecture: crn, Tutorial: crn } }
+        const savedSelections = JSON.parse(localStorage.getItem("selectedSections")) || {};
+
         // Mapping API data into the structure used throughout the app
         const mappedCourses = data.map((course) => ({
           ...course,
@@ -52,6 +55,7 @@ export default function App() {
           time: formatTimeRange(course.sections?.[0]?.startTime, course.sections?.[0]?.endTime),
           isFavourite: favourites.includes(course.id),
           isAdded: added.includes(course.id),
+          selectedSections: savedSelections[course.id] || {},
           room: course.sections?.[0]?.room || "",
           crn: course.sections?.[0]?.crn || "",
           type: course.sections?.[0]?.type || "",
@@ -128,6 +132,29 @@ export default function App() {
     });
   };
 
+  // Choosing a section (e.g. Lecture 002) for a course and saving it to localStorage
+  const selectSection = (courseId, type, crn) => {
+    setCourses((previousCourses) => {
+
+      const updated = previousCourses.map((course) =>
+        course.id === courseId
+          ? { ...course, selectedSections: { ...course.selectedSections, [type]: crn } }
+          : course
+      );
+
+      // Only save courses that have a choice, as { courseId: { type: crn } }
+      const selections = {};
+      updated.forEach((course) => {
+        if (Object.keys(course.selectedSections).length > 0) {
+          selections[course.id] = course.selectedSections;
+        }
+      });
+      localStorage.setItem("selectedSections", JSON.stringify(selections));
+
+      return updated;
+    });
+  };
+
   // Showing a loading message while the API is being fetched
   // p-6 means 24px
   if (loadStatus === 'loading') {
@@ -143,7 +170,7 @@ export default function App() {
     <>
       <Navbar />
 
-      <main className="p-6">
+      <main className="min-h-screen bg-base-200 px-4 py-8 sm:px-6 lg:px-8">
         <Routes>
           <Route
             path="/"
@@ -162,6 +189,7 @@ export default function App() {
                 courses={courses}
                 onToggleFavourite={toggleFavourite}
                 onToggleAddedToTimetable={toggleAddedToTimetable}
+                onSelectSection={selectSection}
               />
             }
           />
@@ -183,6 +211,7 @@ export default function App() {
               <TimetablePage 
                 courses={courses} 
                 onToggleAddedToTimetable={toggleAddedToTimetable}
+                onSelectSection={selectSection}
               />}
           />
 

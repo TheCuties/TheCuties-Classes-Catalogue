@@ -1,22 +1,8 @@
 import React from "react";
+import { toHours, formatTime } from "../utils/formatTime.js";
+import { getSelectedSections } from "../utils/sections.js";
 
 const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-// Converts timestring to hours.
-// TODO: Change to use date/time library when the input data is available.
-function timeToHours(duration) {
-  const [time, modifier] = duration.trim().split(" ");
-  let [hours, minutes] = time.split(":").map(Number);
-
-  if (modifier === "PM" && hours !== 12) {
-    hours += 12;
-  }
-  if (modifier === "AM" && hours === 12) {
-    hours = 0;
-  }
-
-  return hours + minutes / 60;
-}
 
 function TimetablePage({ courses }) {
   const hours = Array.from({ length: 14 }, (_, i) => `${i + 8}:00 - ${i + 9}:00`);
@@ -54,57 +40,58 @@ function TimetablePage({ courses }) {
           </React.Fragment>
         ))}
 
-        {/* 
-        Overlay for added courses. Currently uses favourite courses as a placeholder.
-        TODO: change to added courses when that feature is implemented. DONE!
-        */}
+        {/* Overlay for added courses: one block per selected section per day */}
         <div className="absolute inset-0 top-10 left-0 col-span-8 pointer-events-none grid grid-cols-8">
           <div className="col-span-1"></div>
           <div className="col-span-7 relative h-full">
-            {addedCourses.map((course) => {
-              // TODO: Change to use date/time library when the input data is available.
-              const [startTimeStr, endTimeStr] = course.time.split(" - ");
-              const startHour = timeToHours(startTimeStr);
-              const endHour = timeToHours(endTimeStr);
+            {addedCourses.map((course) =>
+              // Draw each selected section (one lecture, plus a tutorial/lab if the course has one)
+              getSelectedSections(course).map((section) => {
+                // HHMM (830) -> decimal hours (8.5) for positioning
+                const startHour = toHours(section.startTime);
+                const endHour = toHours(section.endTime);
 
-              // top offset and height in pixels (consider changing to relative units?)
-              const top = (startHour - 8) * (100/14);
-              const height = (endHour - startHour) * (100/14);
+                // top offset and height in percentage
+                const top = (startHour - 8) * (100/14);
+                const height = (endHour - startHour) * (100/14);
 
-              // for each day in course, render an individual block
-              return course.schedule.map((day) => {
-                const dayIndex = DAYS_OF_WEEK.indexOf(day);
-                if (dayIndex === -1) return null;
+                // for each day the section meets, render an individual block
+                return section.schedule.map((day) => {
+                  const dayIndex = DAYS_OF_WEEK.indexOf(day);
+                  if (dayIndex === -1) return null;
 
-                // left offset and width in percentage
-                const left = (dayIndex / 7) * 100;
-                const width = (1 / 7) * 100;
+                  // left offset and width in percentage
+                  const left = (dayIndex / 7) * 100;
+                  const width = (1 / 7) * 100;
 
-                return (
-                  <div
-                    key={`${course.id}-${day}`}
-                    className="absolute pointer-events-auto bg-blue-100 border border-blue-400 p-2 overflow-hidden flex flex-col justify-between rounded shadow-sm"
-                    style={{
-                      left: `${left}%`,
-                      width: `${width}%`,
-                      top: `${top}%`,
-                      height: `${height}%`,
-                    }}
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-blue-900 truncate">{course.code}</div>
-                      <div className="text-[11px] font-medium text-blue-800 line-clamp-2 leading-tight">
-                        {course.name}
+                  return (
+                    <div
+                      key={`${section.crn}-${day}`}
+                      className="absolute pointer-events-auto bg-blue-100 border border-blue-400 p-2 overflow-hidden flex flex-col justify-between rounded shadow-sm"
+                      style={{
+                        left: `${left}%`,
+                        width: `${width}%`,
+                        top: `${top}%`,
+                        height: `${height}%`,
+                      }}
+                    >
+                      <div>
+                        <div className="text-xs font-bold text-blue-900 truncate">
+                          {course.code} · {section.type}
+                        </div>
+                        <div className="text-[11px] font-medium text-blue-800 line-clamp-2 leading-tight">
+                          {course.name}
+                        </div>
+                      </div>
+                      <div className="text-[10px] text-blue-700 flex justify-between items-center mt-1">
+                        <span className="truncate mr-1">{section.room}</span>
+                        <span className="shrink-0 font-medium">{formatTime(section.startTime)}</span>
                       </div>
                     </div>
-                    <div className="text-[10px] text-blue-700 flex justify-between items-center mt-1">
-                      <span className="truncate mr-1">{course.room}</span>
-                      <span className="shrink-0 font-medium">{course.time.split(" ")[0]}</span>
-                    </div>
-                  </div>
-                );
-              });
-            })}
+                  );
+                });
+              })
+            )}
           </div>
         </div>
       </div>
