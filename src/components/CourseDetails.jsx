@@ -1,41 +1,56 @@
-import { formatTimeRange } from "../utils/formatTime.js";
+import { formatTimeRange, formatDays } from "../utils/formatTime.js";
+import { groupSections, selectedCrnFor } from "../utils/sections.js";
 
-const SECTION_GROUPS = [
-  { type: "Lecture", title: "Lecture sections" },
-  { type: "Tutorial", title: "Tutorial sections" },
-  { type: "Laboratory", title: "Laboratory sections" },
-];
-
-function SectionCard({ section }) {
+// One section as a clickable option.
+// Shows a short summary, and more details when it's selected.
+function SectionOption({ section, isSelected, onSelect }) {
   return (
-    <li className="rounded-lg border border-base-300 p-3 text-sm space-y-1">
-      <p className="font-semibold">
-        Section {section.sectionNumber}
-        <span className="font-normal opacity-70"> · CRN {section.crn}</span>
-      </p>
-      <p><span className="opacity-70">Instructor:</span> {section.instructor}</p>
-      <p><span className="opacity-70">Days:</span> {section.schedule.join(", ")}</p>
-      <p><span className="opacity-70">Time:</span> {formatTimeRange(section.startTime, section.endTime)}</p>
-      <p><span className="opacity-70">Room:</span> {section.room}</p>
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={isSelected}
+        className={
+          "w-full text-left rounded-lg border p-3 text-sm space-y-1 transition-colors " +
+          (isSelected
+            ? "border-primary bg-primary/10"
+            : "border-base-300 hover:bg-base-200")
+        }
+      >
+        <p>
+          <span className="font-semibold">Section:</span> {section.crn} - {section.instructor}
+        </p>
+        <p>
+          <span className="opacity-70">Times:</span>{" "}
+          {formatDays(section.schedule)} {formatTimeRange(section.startTime, section.endTime)}
+        </p>
+        <p>
+          <span className="opacity-70">Room:</span> {section.room}
+        </p>
+
+        {/* Extra details only for the selected section */}
+        {isSelected && (
+          <div className="pt-1 mt-1 border-t border-base-300 space-y-1">
+            <p><span className="opacity-70">Section number:</span> {section.sectionNumber}</p>
+            <p><span className="opacity-70">Campus:</span> {section.campus}</p>
+          </div>
+        )}
+      </button>
     </li>
   );
 }
 
 // Course info card + section boxes.
 // Used on the course detail page and in the timetable popups.
-function CourseDetails({ course, onToggleFavourite, onToggleAddedToTimetable }) {
+function CourseDetails({ course, onToggleFavourite, onToggleAddedToTimetable, onSelectSection }) {
 
   const sections = course.sections || [];
 
   // Since every section of a course is on the same campus just take it from the first one
   const campus = sections[0]?.campus || "";
 
-  const sectionGroups = SECTION_GROUPS
-    .map((group) => ({
-      ...group,
-      sections: sections.filter((section) => section.type === group.type),
-    }))
-    .filter((group) => group.sections.length > 0);
+  // Sections grouped by type (Lecture/Tutorial/Laboratory), empty types left out
+  const sectionGroups = groupSections(course);
 
   // Store each detail as a label and value.
   // This list is looped through below so each row
@@ -131,7 +146,12 @@ function CourseDetails({ course, onToggleFavourite, onToggleAddedToTimetable }) 
               <h2 className="text-lg font-semibold">{group.title}</h2>
               <ul className="space-y-3">
                 {group.sections.map((section) => (
-                  <SectionCard key={section.crn} section={section} />
+                  <SectionOption
+                    key={section.crn}
+                    section={section}
+                    isSelected={section.crn === selectedCrnFor(course, group)}
+                    onSelect={() => onSelectSection(course.id, group.type, section.crn)}
+                  />
                 ))}
               </ul>
             </div>

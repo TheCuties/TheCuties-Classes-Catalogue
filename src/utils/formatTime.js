@@ -34,3 +34,20 @@ export function formatTimeRange(start, end) {
 export function toHours(hhmm) {
   return Math.floor(hhmm / 100) + (hhmm % 100) / 60;
 }
+
+// One-letter day codes. R = Thursday and U = Sunday so they don't clash with Tuesday/Saturday.
+const DAY_LETTERS = {
+  Monday: "M",
+  Tuesday: "T",
+  Wednesday: "W",
+  Thursday: "R",
+  Friday: "F",
+  Saturday: "S",
+  Sunday: "U",
+};
+
+// Shortens a list of days.
+// Example: formatDays(["Monday", "Wednesday"]) -> "M/W"
+export function formatDays(days) {
+  return days.map((day) => DAY_LETTERS[day] || day).join("/");
+}

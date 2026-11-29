@@ -36,7 +36,7 @@ function starText(rating) {
   return "★".repeat(filled) + "☆".repeat(5 - filled);
 }
 
-function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable }) {
+function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable, onSelectSection }) {
 
   // Read the course code from the URL.
   const { courseCode } = useParams();
@@ -66,12 +66,11 @@ function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable
   const courseAverage = averageStars(reviews);
 
   // Rating for each section.
-  // Reviews only have a "section" field once the review form saves one
-  // (the section's sectionNumber, e.g. "001" or "002T").
-  // Until then, every section shows "No ratings yet".
+  // ReviewPage saves the section's CRN on each review as "section".
+  // Older reviews without a section only count toward the overall rating.
   const sectionRatings = sections.map((section) => {
     const sectionReviews = reviews.filter(
-      (review) => review.section === section.sectionNumber
+      (review) => review.section === section.crn
     );
     return {
       section,
@@ -106,6 +105,7 @@ function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable
           course={course}
           onToggleFavourite={onToggleFavourite}
           onToggleAddedToTimetable={onToggleAddedToTimetable}
+          onSelectSection={onSelectSection}
         />
       </div>
 
