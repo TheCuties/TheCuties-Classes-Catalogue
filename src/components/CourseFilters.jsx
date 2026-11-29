@@ -14,8 +14,8 @@ const TERM_OPTIONS = [
   "Winter 2027",
 ];
 
-// Component that displays the dropdown filters for course level and term
-function CourseFilters() {
+//the 2 filter dropdowns.  chosen values live in CoursesPage
+function CourseFilters({ level, term, onLevelChange, onTermChange }) {
   return (
     // Places both dropdowns beside each other on larger screens
     // and stacks them vertically on smaller screens
@@ -24,13 +24,14 @@ function CourseFilters() {
       {/* Course level dropdown */}
       <select
         className="select select-bordered w-full bg-base-100 sm:w-40"
-        defaultValue="Any level"
+        value={level}
+        onChange={(event) => onLevelChange(event.target.value)}
         aria-label="Course level"
       >
         {/* Loops through LEVEL_OPTIONS to create an option for each course level */}
-        {LEVEL_OPTIONS.map((level) => (
-          <option key={level} value={level}>
-            {level}
+        {LEVEL_OPTIONS.map((option) => (
+          <option key={option} value={option}>
+            {option}
           </option>
         ))}
       </select>
@@ -38,13 +39,14 @@ function CourseFilters() {
       {/* Term dropdown */}
       <select
         className="select select-bordered w-full bg-base-100 sm:w-40"
-        defaultValue="Fall 2026"
+        value={term}
+        onChange={(event) => onTermChange(event.target.value)}
         aria-label="Term"
       >
         {/* Loops through TERM_OPTIONS to create an option for each academic term */}
-        {TERM_OPTIONS.map((term) => (
-          <option key={term} value={term}>
-            {term}
+        {TERM_OPTIONS.map((option) => (
+          <option key={option} value={option}>
+            {option}
           </option>
         ))}
       </select>
