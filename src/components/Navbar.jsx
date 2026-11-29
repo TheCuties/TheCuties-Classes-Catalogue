@@ -9,7 +9,7 @@ const LINKS = [
 
 export default function Navbar() {
   return (
-    <header className="navbar bg-secondary px-4 py-3 text-secondary-content shadow-md sm:px-8">
+    <header className="navbar bg-secondary px-4 py-3 text-secondary-content shadow-md flex-col md:flex-row">
       <div className="navbar-start">
         <Link to="/" className="flex items-center gap-3">
           <img
@@ -18,14 +18,14 @@ export default function Navbar() {
             className="h-12 w-12 rounded-xl object-cover"
           />
 
-          <span className="text-lg font-bold sm:text-xl">
+          <span className="text-sm font-bold sm:text-xl">
             The Cuties' Course Catalogue
           </span>
         </Link>
       </div>
 
       <nav
-        className="navbar-end flex gap-2"
+        className="navbar-end flex justify-center md:justify-end items-center gap-2 w-full py-2"
         aria-label="Main navigation"
       >
         {LINKS.map((link) => (
