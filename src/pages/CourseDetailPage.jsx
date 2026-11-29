@@ -51,8 +51,8 @@ function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable
           <span>No course found with the code "{courseCode}".</span>
         </div>
 
-        <Link to="/" className="btn btn-outline">
-          Back to all courses
+        <Link to="/" className="btn btn-outline btn-md text-lg">
+          Back To All Courses
         </Link>
 
       </div>
@@ -96,8 +96,8 @@ function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable
             </ul>
           </div>
 
-          <Link to="/" className="btn btn-ghost btn-sm">
-            Back to all courses
+          <Link to="/" className="btn btn-ghost btn-md text-base">
+            Back To All Courses
           </Link>
         </div>
 

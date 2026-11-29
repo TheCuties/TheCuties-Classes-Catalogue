@@ -47,7 +47,7 @@ function CourseCard({ course, onToggleFavourite }) {
 
         {/* Course name and department */}
         <div className="space-y-2">
-          <h2 className="card-title text-xl leading-snug text-secondary">
+          <h2 className="card-title text-2xl leading-snug text-secondary">
             <Link
               to={`/courses/${toCourseSlug(course.code)}`}
               className="hover:text-amber-700"
@@ -56,20 +56,20 @@ function CourseCard({ course, onToggleFavourite }) {
             </Link>
           </h2>
 
-          <p className="text-sm font-medium text-base-content/60">
+          <p className="text-base font-medium text-base-content/60">
             {course.department}
           </p>
         </div>
 
         {/* Course description */}
-        <p className="text-sm leading-relaxed text-base-content/80">
+        <p className="text-base leading-relaxed text-base-content/80">
           {course.description}
         </p>
 
         <div className="divider my-0" />
 
         {/* General course information */}
-        <div className="grid grid-cols-2 gap-4 text-sm">
+        <div className="grid grid-cols-2 gap-4 text-lg">
           <div>
             <p className="font-semibold text-secondary">Instructor</p>
             <p className="mt-1">{firstSection?.instructor || "—"}</p>
@@ -96,7 +96,7 @@ function CourseCard({ course, onToggleFavourite }) {
         <div className="divider my-0" />
 
         {/* Schedule information */}
-        <div className="space-y-3 text-sm">
+        <div className="grid grid-cols-2 gap-4 text-lg">
           <div>
             <p className="font-semibold text-secondary">Schedule</p>
             <p className="mt-1">
@@ -128,12 +128,18 @@ function CourseCard({ course, onToggleFavourite }) {
         </div>
 
         {/* Reviews button */}
-        <div className="card-actions mt-auto pt-2">
+        <div className="card-actions mt-auto pt-2 gap-2">
           <Link
             to={`/reviews/${course.id}`}
-            className="btn btn-outline btn-primary w-full"
+            className="btn btn-outline btn-primary flex-1"
           >
             View Reviews
+          </Link>
+          <Link
+            to={`/courses/${toCourseSlug(course.code)}`}
+            className="btn btn-primary flex-1"
+          >
+            See more details
           </Link>
         </div>
 
