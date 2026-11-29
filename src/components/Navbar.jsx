@@ -1,31 +1,50 @@
-import { Link, NavLink } from 'react-router-dom'
+
+import { Link, NavLink } from 'react-router-dom';
 
 const LINKS = [
   { to: '/', label: 'Courses', end: true },
   { to: '/favourites', label: 'Favourites' },
   { to: '/timetable', label: 'Timetable' },
-]
+];
 
 export default function Navbar() {
   return (
-    <header className="navbar bg-[#0b3a5c] p-4 text-white">
+    <header className="navbar bg-secondary px-4 py-3 text-secondary-content shadow-md sm:px-8">
       <div className="navbar-start">
-        <Link to="/" className="font-bold text-white">
-          Course Catalogue
+        <Link to="/" className="flex items-center gap-3">
+          <img
+            src="/logo.jpg"
+            alt="The Cuties logo"
+            className="h-12 w-12 rounded-xl object-cover"
+          />
+
+          <span className="text-lg font-bold sm:text-xl">
+            The Cuties' Course Catalogue
+          </span>
         </Link>
       </div>
-      <nav className="navbar-end gap-4" aria-label="Main">
+
+      <nav
+        className="navbar-end flex gap-2"
+        aria-label="Main navigation"
+      >
         {LINKS.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
             end={link.end}
-            className={({ isActive }) => (isActive ? 'font-bold' : undefined)}
+            className={({ isActive }) =>
+              `btn btn-sm border-0 sm:btn-md ${
+                isActive
+                  ? 'bg-primary text-primary-content hover:bg-primary'
+                  : 'btn-ghost text-white hover:bg-white/10'
+              }`
+            }
           >
             {link.label}
           </NavLink>
         ))}
       </nav>
     </header>
-  )
+  );
 }

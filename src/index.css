@@ -1,4 +1,64 @@
+
 @import "tailwindcss";
+
 @plugin "daisyui" {
   themes: light --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+
+  /* Main background colours and default text colour. */
+  --color-base-100: #ffffff;       /* White background, used for cards and sections. */
+  --color-base-200: #fff8ef;       /* Light cream background for the page. */
+  --color-base-300: #eadfce;       /* Light beige, used for borders. */
+  --color-base-content: #303744;   /* Dark grey text. */
+
+  /* Primary colour: pale orange, mainly used for buttons and highlights. */
+  --color-primary: #F4C58A;
+  --color-primary-content: #49331D; /* Dark brown text on primary elements. */
+
+  /* Secondary colour: dark navy blue, used for headings and navigation. */
+  --color-secondary: #103B5C;
+  --color-secondary-content: #ffffff; /* White text on secondary elements. */
+
+  /* Accent colour: pink, used for additional highlights. */
+  --color-accent: #E89AA8;
+  --color-accent-content: #49313A;
+
+  /* Neutral colours for elements that need a less prominent appearance. */
+  --color-neutral: #243447;
+  --color-neutral-content: #ffffff;
+
+  /* Colours used for informational messages and status indicators. */
+  --color-info: #75B9D6;
+  --color-success: #8DBF9B;
+  --color-warning: #F4C58A;
+  --color-error: #D96C6C;
+
+  /* Controls the rounded corners of cards, input fields, and selectors. */
+  --radius-box: 1rem;
+  --radius-field: 0.75rem;
+  --radius-selector: 0.75rem;
+}
+
+/* Sets the default styling for the entire webpage. */
+body {
+  margin: 0; /* Removes the browser's default outer spacing. */
+  min-width: 320px; /* Prevents the layout from becoming narrower than 320px. */
+  min-height: 100vh; /* Makes the page at least as tall as the browser window. */
+  background-color: #fff8ef; /* Sets the overall page background to light cream. */
+  color: #303744; /* Sets the default text colour to dark grey. */
+  font-family: Arial, Helvetica, sans-serif; /* Sets the default font. */
+}
+
+/* Adds a smooth transition when users interact with common page elements. */
+button,
+a,
+input,
+select,
+textarea {
+  transition: all 0.2s ease;
 }
