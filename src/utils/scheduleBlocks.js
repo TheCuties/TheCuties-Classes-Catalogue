@@ -1,50 +1,106 @@
-import { toHours } from "../utils/formatTime.js"
+import { toHours } from "../utils/formatTime.js";
 import { getSelectedSections } from "../utils/sections.js";
+import { getCourseColorStyle, CONFLICT_COLOR_STYLE } from "../utils/courseColors.js"
 
 export const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const START_OF_DAY = 8;
 export const WORKING_HOURS = 14;
 
-// creates the style for individual section blocks
-function calculateBlockPosition(startTime, endTime, dayIndex) {
-  return {
-    gridColumnStart: dayIndex + 1,
-    style: {
-      top: `${((startTime - START_OF_DAY) / WORKING_HOURS) * 100}%`,
-      height: `${((endTime - startTime) / WORKING_HOURS) * 100}%`,
-      left: 0,
-      right: "1px",
-    },
-  };
-}
-
-// iterates through courses, convert to blocks, and 
 export function createScheduleBlocks(courses) {
-  return courses.flatMap((course) =>
-    getSelectedSections(course).flatMap((section) =>
-      section.schedule.reduce((blocks, day) => {
+  const blocksByDay = Array.from({ length: DAYS_OF_WEEK.length }, () => []);
+
+  courses.forEach((course) => {
+    const colorStyle = getCourseColorStyle(course.code);
+
+    getSelectedSections(course).forEach((section) => {
+      const startHour = toHours(section.startTime);
+      const endHour = toHours(section.endTime);
+
+      section.schedule.forEach((day) => {
         const dayIndex = DAYS_OF_WEEK.indexOf(day);
-        if (dayIndex === -1) return blocks;
+        if (dayIndex === -1) return;
 
-        const { gridColumnStart, style } = calculateBlockPosition(
-          toHours(section.startTime),
-          toHours(section.endTime),
-          dayIndex
-        );
-
-        blocks.push({
+        blocksByDay[dayIndex].push({
           id: `${section.crn}-${day}`,
+          courseId: course.id,
           courseCode: course.code,
           courseName: course.name,
           type: section.type,
           room: section.room,
           startTime: section.startTime,
-          gridColumnStart,
-          style,
+          startHour,
+          endHour,
+          gridColumnStart: dayIndex + 1,
+          colorStyle, 
         });
+      });
+    });
+  });
 
-        return blocks;
-      }, [])
-    )
+  return blocksByDay.flatMap(layoutDayBlocks);
+}
+
+function layoutDayBlocks(dayBlocks) {
+  const sorted = [...dayBlocks].sort(
+    (a, b) => a.startHour - b.startHour || b.endHour - a.endHour
   );
+
+  return groupConflictClusters(sorted).flatMap(placeClusterColumns);
+}
+
+function groupConflictClusters(sortedBlocks) {
+  const clusters = [];
+  let currentCluster = [];
+  let clusterEnd = -Infinity;
+
+  for (const block of sortedBlocks) {
+    if (currentCluster.length > 0 && block.startHour < clusterEnd) {
+      currentCluster.push(block);
+      clusterEnd = Math.max(clusterEnd, block.endHour);
+    } else {
+      currentCluster = [block];
+      clusters.push(currentCluster);
+      clusterEnd = block.endHour;
+    }
+  }
+
+  return clusters;
+}
+
+function placeClusterColumns(cluster) {
+  const columnEndHours = [];
+
+  const placed = cluster.map((block) => {
+    let colIndex = columnEndHours.findIndex((endHour) => endHour <= block.startHour);
+    if (colIndex === -1) {
+      colIndex = columnEndHours.length;
+      columnEndHours.push(block.endHour);
+    } else {
+      columnEndHours[colIndex] = block.endHour;
+    }
+    return { ...block, colIndex };
+  });
+
+  const totalCols = columnEndHours.length;
+  const hasConflict = totalCols > 1;
+
+  return placed.map(({ colIndex, colorStyle, ...block }) => ({
+    ...block,
+    hasConflict,
+    style: {
+      ...calculateBlockPosition(block.startHour, block.endHour, colIndex, totalCols),
+      ...(hasConflict ? CONFLICT_COLOR_STYLE : colorStyle),
+    },
+  }));
+}
+
+function calculateBlockPosition(startHour, endHour, colIndex, totalCols) {
+  const rightPercent = ((totalCols - 1 - colIndex) / totalCols) * 100;
+
+  return {
+    top: `${((startHour - START_OF_DAY) / WORKING_HOURS) * 100}%`,
+    height: `calc(${((endHour - startHour) / WORKING_HOURS) * 100}% - 1px)`,
+    left: `${(colIndex / totalCols) * 100}%`,
+    right: rightPercent === 0 ? "1px" : `calc(${rightPercent}% + 1px)`,
+  };
 }
