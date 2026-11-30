@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { formatTime } from "../utils/formatTime.js";
 import {
-  DAYS_OF_WEEK,
   START_OF_DAY,
   WORKING_HOURS,
   createScheduleBlocks,
@@ -128,6 +127,7 @@ function TimetablePage({
   onLoadTimetable,
 }) {
   const SEMESTERS = ["Fall 2026", "Winter 2027"];
+  const DAYS_OF_WEEK = ["Sun", "Mon", "Tues", "Wed", "Thurs", "Fri", "Sat"];
 
   const hours = Array.from(
     { length: WORKING_HOURS },
