@@ -34,7 +34,7 @@ function CourseCard({ course, onToggleFavourite, onToggleAddedToTimetable }) {
       className="card h-full cursor-pointer border border-base-300 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
     >
 
-      <div className="card-body gap-4">
+      <div className="card-body gap-4 p-5">
 
         {/* Course code and favourite button */}
         <div className="flex items-center justify-between">

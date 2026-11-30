@@ -42,7 +42,7 @@ function CoursesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }) {
   });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto max-w-[125rem] space-y-8">
 
       {/* Page heading */}
       {/* Introduces the course catalogue and explains what users can do on this page. */}
@@ -144,7 +144,7 @@ function CoursesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }) {
         ) : (
 
           // If courses are available, display them in a responsive grid.
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[2200px]:grid-cols-6!">
 
             {/* map() loops through the courses array and creates one CourseCard for each course. */}
             {filteredCourses.map((course) => (

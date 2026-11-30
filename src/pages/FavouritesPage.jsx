@@ -13,7 +13,7 @@ function FavouritesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
+    <div className="mx-auto max-w-[125rem] space-y-8">
 
       {/* Page heading */}
       <section className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
@@ -63,7 +63,7 @@ function FavouritesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }
           </p>
         </section>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[2200px]:grid-cols-6!">
           {favouriteCourses.map((course) => (
             <CourseCard
               key={course.id}
