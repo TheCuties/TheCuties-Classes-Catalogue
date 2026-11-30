@@ -144,7 +144,7 @@ function ReviewPage({ courses }) {
 
 	return (
 		
-		<div className="max-w-7xl space-y-8">
+		<div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
 
 			{/* Header Card */}
 			{ /*AI-assisted - see AI-USAGE.md #2*/ }
@@ -249,7 +249,7 @@ function ReviewPage({ courses }) {
 						Rate This Course
 					</h3>
 					{/* Clicking star buttons for rating */}
-					<div className="flex flex-wrap justify-center gap-2 my-4">
+					<div className="flex flex-nowrap justify-center gap-1 my-4">
 						{[1, 2, 3, 4, 5].map((star) => (
 							<button
 								aria-label= {`${star} out of 5 stars`}
