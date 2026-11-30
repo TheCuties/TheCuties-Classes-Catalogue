@@ -1,7 +1,6 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { toCourseSlug } from "../utils/courseSlug.js";
-import { formatTimeRange } from "../utils/formatTime.js";
 
 function CourseCard({ course, onToggleFavourite, onToggleAddedToTimetable }) {
 
@@ -84,11 +83,6 @@ function CourseCard({ course, onToggleFavourite, onToggleAddedToTimetable }) {
         {/* General course information */}
         <div className="grid grid-cols-2 gap-4 text-lg">
           <div>
-            <p className="font-semibold text-secondary">Instructor</p>
-            <p className="mt-1">{firstSection?.instructor || "—"}</p>
-          </div>
-
-          <div>
             <p className="font-semibold text-secondary">Credits</p>
             <p className="mt-1">{course.credits ?? "—"}</p>
           </div>
@@ -103,35 +97,6 @@ function CourseCard({ course, onToggleFavourite, onToggleAddedToTimetable }) {
           <div>
             <p className="font-semibold text-secondary">Semester</p>
             <p className="mt-1">{course.semester || "—"}</p>
-          </div>
-        </div>
-
-        <div className="divider my-0" />
-
-        {/* Schedule information */}
-        <div className="grid grid-cols-2 gap-4 text-lg">
-          <div>
-            <p className="font-semibold text-secondary">Schedule</p>
-            <p className="mt-1">
-              {firstSection?.schedule?.join(", ") || "—"}
-            </p>
-          </div>
-
-          <div>
-            <p className="font-semibold text-secondary">Time</p>
-            <p className="mt-1">
-              {firstSection
-                ? formatTimeRange(
-                    firstSection.startTime,
-                    firstSection.endTime
-                  )
-                : "—"}
-            </p>
-          </div>
-
-          <div>
-            <p className="font-semibold text-secondary">Room</p>
-            <p className="mt-1">{firstSection?.room || "—"}</p>
           </div>
 
           <div>

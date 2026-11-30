@@ -9,7 +9,7 @@ const LINKS = [
 
 export default function Navbar() {
   return (
-    <header className="navbar bg-secondary px-4 py-3 text-secondary-content shadow-md flex-col md:flex-row">
+    <header className="navbar sticky top-0 z-50 bg-secondary px-4 py-3 text-secondary-content shadow-md flex-col md:flex-row">
       <div className="navbar-start">
         <Link to="/" className="flex items-center gap-3">
           <img
