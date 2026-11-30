@@ -127,6 +127,8 @@ function TimetablePage({
   onSelectSection,
   onLoadTimetable,
 }) {
+  const SEMESTERS = ["Fall 2026", "Winter 2027"];
+
   const hours = Array.from(
     { length: WORKING_HOURS },
     (_, i) => `${i + START_OF_DAY}:00 - ${i + START_OF_DAY + 1}:00`
@@ -146,14 +148,16 @@ function TimetablePage({
 
   const [draftName, setDraftName] = useState("");
 
+  const [selectedSemester, setSelectedSemester] = useState(SEMESTERS[0]);
+
   const addedCourses = useMemo(
     () => courses.filter((course) => course.isAdded),
     [courses]
   );
 
   const scheduleBlocks = useMemo(
-    () => createScheduleBlocks(addedCourses),
-    [addedCourses]
+    () => createScheduleBlocks(addedCourses, selectedSemester),
+    [addedCourses, selectedSemester]
   );
 
   const conflicts = useMemo(
@@ -189,8 +193,37 @@ function TimetablePage({
   return (
     <div className="w-full mx-auto space-y-6 p-4">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex-1">
+        <div className="flex flex-wrap items-center gap-4">
           <h1 className="text-2xl font-semibold">Timetable</h1>
+
+          <div
+            role="group"
+            aria-label="Select semester"
+            className="relative inline-grid grid-cols-2 bg-base-200 p-1 rounded-lg border border-base-300"
+          >
+            {/* Slider for semester control */}
+            <span
+              aria-hidden="true"
+              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-primary shadow-sm transition-transform duration-200 ease-out ${selectedSemester === SEMESTERS[1] ? "translate-x-full" : "translate-x-0"
+                }`}
+            />
+
+            {SEMESTERS.map((semester) => {
+              const isActive = selectedSemester === semester;
+              return (
+                <button
+                  key={semester}
+                  type="button"
+                  onClick={() => setSelectedSemester(semester)}
+                  aria-pressed={isActive}
+                  className={`relative z-10 px-3 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isActive ? "text-primary-content" : "text-base-content/70 hover:text-base-content"
+                    }`}
+                >
+                  {semester}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="flex flex-col items-end gap-2 shrink-0">

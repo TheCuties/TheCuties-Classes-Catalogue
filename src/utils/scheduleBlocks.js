@@ -6,13 +6,16 @@ export const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursd
 export const START_OF_DAY = 8;
 export const WORKING_HOURS = 14;
 
-export function createScheduleBlocks(courses) {
+export function createScheduleBlocks(courses, semester) {
   const blocksByDay = Array.from({ length: DAYS_OF_WEEK.length }, () => []);
 
   courses.forEach((course) => {
     const colorStyle = getCourseColorStyle(course.code);
 
     getSelectedSections(course).forEach((section) => {
+      const courseSemester = course.semester;
+      if (semester && courseSemester !== semester) return;
+
       const startHour = toHours(section.startTime);
       const endHour = toHours(section.endTime);
 
