@@ -5,6 +5,7 @@ import {
   START_OF_DAY,
   WORKING_HOURS,
   createScheduleBlocks,
+  getScheduleConflicts,
 } from "../utils/scheduleBlocks.js";
 import CourseDetails from "../components/CourseDetails.jsx";
 
@@ -47,7 +48,7 @@ function CourseModal({ course, onClose, onToggleFavourite, onToggleAddedToTimeta
           onToggleFavourite={onToggleFavourite}
           onToggleAddedToTimetable={(id) => {
             onToggleAddedToTimetable(id);
-            onClose(); // Auto-close modal when course is removed from timetable
+            onClose();
           }}
           onSelectSection={onSelectSection}
         />
@@ -80,32 +81,211 @@ function ScheduleBlock({ block, onSelect }) {
   );
 }
 
+function ConflictBanner({ conflicts, onSelectCourse }) {
+  if (conflicts.length === 0) return null;
+
+  return (
+    <div
+      role="alert"
+      className="bg-red-50 border border-red-400 text-red-950 px-4 py-3 shadow-sm"
+    >
+      <div className="font-semibold text-sm flex items-center gap-2">
+        <span>
+          {conflicts.length === 1
+            ? "1 Time Conflict Detected"
+            : `${conflicts.length} Time Conflicts Detected`}
+        </span>
+      </div>
+
+      <ul className="mt-1.5 text-xs space-y-1 list-disc list-inside text-red-900">
+        {conflicts.map((conflict) => (
+          <li key={conflict.id}>
+            <span className="font-semibold">{conflict.day}:</span>{" "}
+            {conflict.blocks.map((block, index) => (
+              <React.Fragment key={block.id}>
+                {index > 0 && " overlaps with "}
+                <button
+                  type="button"
+                  onClick={() => onSelectCourse(block.courseId)}
+                  className="underline font-medium hover:text-red-700 cursor-pointer"
+                >
+                  {block.courseCode} ({block.type}, {formatTime(block.startTime)})
+                </button>
+              </React.Fragment>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function TimetablePage({
   courses,
   onToggleFavourite,
   onToggleAddedToTimetable,
   onSelectSection,
+  onLoadTimetable,
 }) {
-  const [selectedCourseId, setSelectedCourseId] = useState(null);
-
   const hours = Array.from(
     { length: WORKING_HOURS },
     (_, i) => `${i + START_OF_DAY}:00 - ${i + START_OF_DAY + 1}:00`
   );
 
-  const scheduleBlocks = useMemo(() => {
-    const addedCourses = courses.filter((course) => course.isAdded);
-    return createScheduleBlocks(addedCourses);
-  }, [courses]);
+  const [selectedCourseId, setSelectedCourseId] = useState(null);
+
+  const [savedTimetables, setSavedTimetables] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("savedTimetables") || "[]");
+    } catch {
+      return [];
+    }
+  });
+
+  const [isNaming, setIsNaming] = useState(false);
+
+  const [draftName, setDraftName] = useState("");
+
+  const addedCourses = useMemo(
+    () => courses.filter((course) => course.isAdded),
+    [courses]
+  );
+
+  const scheduleBlocks = useMemo(
+    () => createScheduleBlocks(addedCourses),
+    [addedCourses]
+  );
+
+  const conflicts = useMemo(
+    () => getScheduleConflicts(scheduleBlocks),
+    [scheduleBlocks]
+  );
 
   const selectedCourse = useMemo(
-    () => courses.find((c) => c.id === selectedCourseId) || null,
+    () => courses.find((course) => course.id === selectedCourseId) || null,
     [courses, selectedCourseId]
   );
 
+  useEffect(() => {
+    localStorage.setItem("savedTimetables", JSON.stringify(savedTimetables));
+  }, [savedTimetables]);
+
+  const canSave = scheduleBlocks.length > 0 && conflicts.length === 0;
+
+  function handleSave(e) {
+    e.preventDefault();
+    const name = draftName.trim();
+    if (!canSave || !name) return;
+
+    setSavedTimetables((prev) => [
+      ...prev,
+      { id: Date.now().toString(), name, courses: addedCourses },
+    ]);
+
+    setDraftName("");
+    setIsNaming(false);
+  }
+
   return (
     <div className="w-full mx-auto space-y-6 p-4">
-      <h1 className="text-2xl font-semibold">Timetable</h1>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-2xl font-semibold">Timetable</h1>
+        </div>
+
+        <div className="flex flex-col items-end gap-2 shrink-0">
+          {savedTimetables.length === 0 ? (
+            <button
+              type="button"
+              disabled
+              className="btn btn-sm btn-outline"
+            >
+              Load Timetable
+            </button>
+          ) : (
+            <div className="dropdown dropdown-end">
+              <button
+                type="button"
+                tabIndex={0}
+                className="btn btn-sm btn-outline"
+              >
+                Load Timetable
+              </button>
+
+              <ul
+                tabIndex={0}
+                className="dropdown-content menu bg-base-100 rounded-box z-30 w-60 p-2 shadow-lg border border-base-300 mt-1"
+              >
+                {savedTimetables.map((saved) => (
+                  <li key={saved.id} className="flex flex-row items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onLoadTimetable(saved.courses);
+                        document.activeElement?.blur();
+                      }}
+                      className="flex-1 text-left truncate"
+                    >
+                      {saved.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSavedTimetables((prev) => prev.filter((item) => item.id !== saved.id));
+                      }}
+                      aria-label={`Delete ${saved.name}`}
+                      className="btn btn-ghost btn-xs text-error px-1.5"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {isNaming ? (
+            <form onSubmit={handleSave} className="flex items-center gap-2">
+              <input
+                type="text"
+                autoFocus
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                placeholder="Timetable name..."
+                className="input input-bordered input-sm"
+              />
+              <button type="submit" disabled={!draftName.trim()} className="btn btn-primary btn-sm">
+                Confirm
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNaming(false);
+                  setDraftName("");
+                }}
+                className="btn btn-ghost btn-sm"
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              disabled={!canSave}
+              onClick={() => setIsNaming(true)}
+              className="btn btn-primary btn-sm"
+            >
+              Save Timetable
+            </button>
+          )}
+        </div>
+      </div>
+
+      <ConflictBanner
+        conflicts={conflicts}
+        onSelectCourse={setSelectedCourseId}
+      />
 
       <div className="grid grid-cols-8 w-full border-t border-l border-black">
         {/* Empty top-left cell */}

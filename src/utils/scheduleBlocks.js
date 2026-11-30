@@ -1,4 +1,4 @@
-import { toHours } from "../utils/formatTime.js";
+import { toHours, formatTime } from "../utils/formatTime.js";
 import { getSelectedSections } from "../utils/sections.js";
 import { getCourseColorStyle, CONFLICT_COLOR_STYLE } from "../utils/courseColors.js"
 
@@ -27,11 +27,11 @@ export function createScheduleBlocks(courses) {
           courseName: course.name,
           type: section.type,
           room: section.room,
-          startTime: section.startTime,
           startHour,
           endHour,
           gridColumnStart: dayIndex + 1,
-          colorStyle, 
+          colorStyle,
+          day,
         });
       });
     });
@@ -103,4 +103,33 @@ function calculateBlockPosition(startHour, endHour, colIndex, totalCols) {
     left: `${(colIndex / totalCols) * 100}%`,
     right: rightPercent === 0 ? "1px" : `calc(${rightPercent}% + 1px)`,
   };
+}
+
+export function getScheduleConflicts(blocks) {
+  const conflicts = [];
+
+  for (const day of DAYS_OF_WEEK) {
+    const dayConflicts = blocks
+      .filter((b) => b.day === day && b.hasConflict)
+      .sort((a, b) => a.startHour - b.startHour);
+
+    if (dayConflicts.length < 2) continue;
+
+    const clusters = groupConflictClusters(dayConflicts);
+
+    for (const cluster of clusters) {
+      if (cluster.length < 2) continue;
+
+      conflicts.push({
+        id: `${day}-${cluster.map((b) => b.id).join("-")}`,
+        day,
+        blocks: cluster,
+        summary: cluster
+          .map((b) => `${b.courseCode} (${b.type}, ${formatTime(b.startTime)})`)
+          .join(" overlaps with "),
+      });
+    }
+  }
+
+  return conflicts;
 }
