@@ -206,6 +206,7 @@ export default function App() {
               <CoursesPage
                 courses={courses}
                 onToggleFavourite={toggleFavourite}
+                onToggleAddedToTimetable={toggleAddedToTimetable}
               />
             }
           />
@@ -229,6 +230,7 @@ export default function App() {
               <FavouritesPage
                 courses={courses}
                 onToggleFavourite={toggleFavourite}
+                onToggleAddedToTimetable={toggleAddedToTimetable}
               />
             }
           />

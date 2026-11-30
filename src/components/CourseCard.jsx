@@ -1,9 +1,19 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toCourseSlug } from "../utils/courseSlug.js";
 import { formatTimeRange } from "../utils/formatTime.js";
 
-function CourseCard({ course, onToggleFavourite }) {
+function CourseCard({ course, onToggleFavourite, onToggleAddedToTimetable }) {
+
+  const navigate = useNavigate();
+  const courseUrl = `/courses/${toCourseSlug(course.code)}`;
+
+  //clicking the card opens the course, unless the click was on the star or the schedule button
+  function handleCardClick(event) {
+    if (event.target.closest("a, button")) return;
+    navigate(courseUrl);
+  }
+
   const campuses = course.sections
     ? [...new Set(course.sections.map((section) => section.campus))]
     : [];
@@ -20,7 +30,10 @@ function CourseCard({ course, onToggleFavourite }) {
   const firstSection = course.sections?.[0];
 
   return (
-    <article className="card h-full border border-base-300 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+    <article
+      onClick={handleCardClick}
+      className="card h-full cursor-pointer border border-base-300 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+    >
 
       <div className="card-body gap-4">
 
@@ -49,7 +62,7 @@ function CourseCard({ course, onToggleFavourite }) {
         <div className="space-y-2">
           <h2 className="card-title text-2xl leading-snug text-secondary">
             <Link
-              to={`/courses/${toCourseSlug(course.code)}`}
+              to={courseUrl}
               className="hover:text-amber-700"
             >
               {course.name}
@@ -127,7 +140,7 @@ function CourseCard({ course, onToggleFavourite }) {
           </div>
         </div>
 
-        {/* Reviews button */}
+        {/* Reviews + add to schedule */}
         <div className="card-actions mt-auto pt-2 gap-2">
           <Link
             to={`/reviews/${course.id}`}
@@ -135,12 +148,18 @@ function CourseCard({ course, onToggleFavourite }) {
           >
             View Reviews
           </Link>
-          <Link
-            to={`/courses/${toCourseSlug(course.code)}`}
-            className="btn btn-primary flex-1"
+          <button
+            type="button"
+            onClick={() => onToggleAddedToTimetable(course.id)}
+            aria-pressed={course.isAdded}
+            className={
+              course.isAdded
+                ? "btn btn-primary flex-1"
+                : "btn btn-outline btn-primary flex-1"
+            }
           >
-            See More Details
-          </Link>
+            {course.isAdded ? "Remove from Schedule" : "Add to Schedule"}
+          </button>
         </div>
 
       </div>

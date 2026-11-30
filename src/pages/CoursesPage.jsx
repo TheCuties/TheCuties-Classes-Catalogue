@@ -5,7 +5,7 @@ import SearchBar from "../components/SearchBar";
 import CourseFilters from "../components/CourseFilters";
 
 // Receives the list of courses and the function used to add or remove favourites.
-function CoursesPage({ courses, onToggleFavourite }) {
+function CoursesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }) {
 
   //text typed in the search bar
   const [query, setQuery] = useState("");
@@ -152,6 +152,7 @@ function CoursesPage({ courses, onToggleFavourite }) {
                 key={course.id} // Gives each card a unique key so React can track it.
                 course={course} // Passes the current course's information to CourseCard.
                 onToggleFavourite={onToggleFavourite} // Passes the favourite function to the card.
+                onToggleAddedToTimetable={onToggleAddedToTimetable} // Passes the add-to-schedule function to the card.
               />
             ))}
           </div>
