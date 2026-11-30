@@ -1,7 +1,7 @@
 
 import CourseCard from "../components/CourseCard";
 
-function FavouritesPage({ courses, onToggleFavourite }) {
+function FavouritesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }) {
   const favouriteCourses = courses.filter(
     (course) => course.isFavourite
   );
@@ -69,6 +69,7 @@ function FavouritesPage({ courses, onToggleFavourite }) {
               key={course.id}
               course={course}
               onToggleFavourite={onToggleFavourite}
+              onToggleAddedToTimetable={onToggleAddedToTimetable}
             />
           ))}
         </div>
