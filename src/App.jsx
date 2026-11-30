@@ -155,6 +155,34 @@ export default function App() {
     });
   };
 
+  // Loading saved timetables
+  const loadTimetable = (loadedCourses) => {
+    const loadedById = new Map(loadedCourses.map((c) => [c.id, c]));
+
+    setCourses((previousCourses) => {
+      const updated = previousCourses.map((course) => {
+        const savedCourse = loadedById.get(course.id);
+
+        if (savedCourse) {
+          return {
+            ...savedCourse,
+            isAdded: true,
+          };
+        }
+
+        return { ...course, isAdded: false };
+      });
+
+      const addedIds = updated
+        .filter((course) => course.isAdded)
+        .map((course) => course.id);
+
+      localStorage.setItem("added", JSON.stringify(addedIds));
+
+      return updated;
+    });
+  };
+
   // Showing a loading message while the API is being fetched
   // p-6 means 24px
   if (loadStatus === 'loading') {
@@ -208,10 +236,12 @@ export default function App() {
           <Route
             path="/timetable"
             element={
-              <TimetablePage 
-                courses={courses} 
+              <TimetablePage
+                courses={courses}
+                onToggleFavourite={toggleFavourite}
                 onToggleAddedToTimetable={toggleAddedToTimetable}
                 onSelectSection={selectSection}
+                onLoadTimetable={loadTimetable}
               />}
           />
 
