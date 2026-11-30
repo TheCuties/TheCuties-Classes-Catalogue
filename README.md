@@ -23,5 +23,6 @@ For our data source, we will be using our own course database, served by a simpl
 ## Links
 
 - Repository: https://github.com/VincenzoLangone/TheCuties-Classes-Catalogue
+- Deployed Link: https://thecuties-classes-catalogue.pages.dev/
 - Project jira taskboard: https://thecutiescc.atlassian.net/jira/software/projects/KAN/boards/2?filter=&groupBy=none&atlOrigin=eyJpIjoiZjY2Zjg1N2IzNGRkNGIzNjg0YzE5NjUwNGM5NTJhZGYiLCJwIjoiaiJ9
 
