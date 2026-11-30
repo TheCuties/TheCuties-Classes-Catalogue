@@ -50,7 +50,7 @@ Also drop a marker where the code lives: `// AI-assisted - see AI-USAGE.md #<n>`
   ### #1 - Rating Distribution Logic
 - **Date:** 2026-11-18
 - **Member:** Anisha
-- **Tool / model:** <free-tier assistant>
+- **Tool / model:** <free-tier Microsoft Copilot>
 - **Files:** `src/pages/ReviewPage`
 - **Prompt (verbatim):**
 
@@ -65,7 +65,7 @@ Also drop a marker where the code lives: `// AI-assisted - see AI-USAGE.md #<n>`
 ### #2 - Review and Saved Page Layout
 - **Date:** 2026-11-18
 - **Member:** Anisha
-- **Tool / model:** <free-tier assistant>
+- **Tool / model:** <free-tier Microsoft Copilot>
 - **Files:** `src/pages/ReviewPage`, `src/pages/SavedPage`
 - **Prompt (verbatim):**
 
