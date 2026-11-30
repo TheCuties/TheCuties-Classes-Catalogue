@@ -66,11 +66,11 @@ function ScheduleBlock({ block, onSelect }) {
       style={block.style}
     >
       <div className="w-full">
-        <div className="text-xs font-bold truncate">
-          {block.courseCode} · {block.type}
+        <div className={`text-xs font-bold ${(block.endHour - block.startHour) < 1 ? "truncate" : "line-clamp-2"}`}>
+          {block.courseCode} {block.type}
         </div>
-        <div className="text-[11px] font-medium line-clamp-2 leading-tight opacity-90">
-          {block.courseName}
+        <div className={`text-[11px] font-medium leading-tight opacity-90 ${(block.endHour - block.startHour) < 1 ? "truncate" : "line-clamp-2"}`}>
+          { block.courseName }
         </div>
       </div>
       <div className="w-full text-[10px] flex justify-between items-center mt-1 opacity-80">
