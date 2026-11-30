@@ -17,7 +17,7 @@ test("shows a message when there are no favourited courses", () => {
 
   // Assert
   expect(
-    screen.getByText("No Favourited Courses Yet")
+    screen.getByText("No Favourite Courses Yet")
   ).toBeInTheDocument();
 });
 
