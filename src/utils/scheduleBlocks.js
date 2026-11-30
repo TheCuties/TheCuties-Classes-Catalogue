@@ -2,7 +2,7 @@ import { toHours, formatTime } from "../utils/formatTime.js";
 import { getSelectedSections } from "../utils/sections.js";
 import { getCourseColorStyle, CONFLICT_COLOR_STYLE } from "../utils/courseColors.js"
 
-export const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const DAYS_OF_WEEK = ["Sun", "Mon", "Tues", "Wed", "Thur", "Fri", "Sat"];
 export const START_OF_DAY = 8;
 export const WORKING_HOURS = 14;
 
