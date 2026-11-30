@@ -139,7 +139,7 @@ function CourseCard({ course, onToggleFavourite }) {
             to={`/courses/${toCourseSlug(course.code)}`}
             className="btn btn-primary flex-1"
           >
-            See more details
+            See More Details
           </Link>
         </div>
 
