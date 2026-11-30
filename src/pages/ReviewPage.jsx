@@ -144,7 +144,7 @@ function ReviewPage({ courses }) {
 
 	return (
 		
-		<div className="max-w-6xl mx-auto p-8">
+		<div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
 
 			{/* Header Card */}
 			{ /*AI-assisted - see AI-USAGE.md #2*/ }
@@ -224,7 +224,7 @@ function ReviewPage({ courses }) {
 
 				{/* Write a Review */}
 				{/* Header */}
-				<div className="bg-white border border-base-300 p-8 rounded-xl shadow-sm w-full">
+				<div className="bg-white border border-base-300 p-6 rounded-xl shadow-sm w-full">
 					<h2 className="text-2xl font-semibold mb-3">Write a Review</h2>
 
 					{/* Dropdown to pick which section the review is for */}
@@ -249,13 +249,13 @@ function ReviewPage({ courses }) {
 						Rate This Course
 					</h3>
 					{/* Clicking star buttons for rating */}
-					<div className="flex justify-center gap-2 my-4">
+					<div className="flex flex-nowrap justify-center gap-1 my-4">
 						{[1, 2, 3, 4, 5].map((star) => (
 							<button
 								aria-label= {`${star} out of 5 stars`}
 								key={star}
 								onClick={() => setNewStars(star)}
-								className="btn btn-ghost btn-xsm text-4xl text-amber-400">
+								className="btn btn-ghost btn-xsm text-2xl md:text-4xl text-amber-400">
 								{star <= newStars ? "★" : "☆"}
 							</button>
 						))}

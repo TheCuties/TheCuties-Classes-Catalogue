@@ -1,5 +1,4 @@
-
-function SearchBar() {
+function SearchBar({ value, onChange }) {
   return (
     // The label groups the search icon and input together
     // DaisyUI classes style the input and make it expand to fill available space
@@ -29,6 +28,8 @@ function SearchBar() {
         className="grow"
         placeholder="Search by course code or title"
         aria-label="Search by course code or title"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
       />
     </label>
   );

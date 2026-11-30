@@ -1,10 +1,46 @@
 // Import the components used to display the course cards, search bar, and filters.
+import { useState } from "react";
 import CourseCard from "../components/CourseCard";
 import SearchBar from "../components/SearchBar";
 import CourseFilters from "../components/CourseFilters";
 
 // Receives the list of courses and the function used to add or remove favourites.
 function CoursesPage({ courses, onToggleFavourite }) {
+
+  //text typed in the search bar
+  const [query, setQuery] = useState("");
+
+  //filter level and term
+  const [level, setLevel] = useState("Any level");
+  const [term, setTerm] = useState("Any term");
+
+  //codes ignore spaces, names don't; both ignore case
+  const search = query.trim().toLowerCase();
+  const compactSearch = search.replace(/\s+/g, "");
+
+  //all three narrow the same list
+  const filteredCourses = courses.filter((course) => {
+
+    if (term !== "Any term" && course.semester !== term) {
+      return false;
+    }
+
+    //"200-level" -> 2
+    if (level !== "Any level" && String(course.year) !== level.charAt(0)) {
+      return false;
+    }
+
+    if (!search) {
+      return true;
+    }
+
+    //code or title match
+    return (
+      course.code.toLowerCase().replace(/\s+/g, "").includes(compactSearch) ||
+      course.name.toLowerCase().includes(search)
+    );
+  });
+
   return (
     <div className="mx-auto max-w-7xl space-y-8">
 
@@ -58,10 +94,15 @@ function CoursesPage({ courses, onToggleFavourite }) {
           className="flex flex-col gap-3 lg:flex-row lg:items-center"
         >
           {/* Component where users can enter a course code or title. */}
-          <SearchBar />
+          <SearchBar value={query} onChange={setQuery} />
 
           {/* Component containing the course filter options. */}
-          <CourseFilters />
+          <CourseFilters
+            level={level}
+            term={term}
+            onLevelChange={setLevel}
+            onTermChange={setTerm}
+          />
 
           {/* Search button displayed beside the search bar and filters. */}
           <button type="button" className="btn btn-primary">
@@ -82,7 +123,7 @@ function CoursesPage({ courses, onToggleFavourite }) {
 
           {/* Displays how many courses are currently in the list. */}
           <span className="text-sm text-base-content/60">
-            {courses.length} results
+            {filteredCourses.length} results
           </span>
         </div>
 
@@ -106,7 +147,7 @@ function CoursesPage({ courses, onToggleFavourite }) {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
 
             {/* map() loops through the courses array and creates one CourseCard for each course. */}
-            {courses.map((course) => (
+            {filteredCourses.map((course) => (
               <CourseCard
                 key={course.id} // Gives each card a unique key so React can track it.
                 course={course} // Passes the current course's information to CourseCard.
