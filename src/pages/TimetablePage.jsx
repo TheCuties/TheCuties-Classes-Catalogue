@@ -191,189 +191,191 @@ function TimetablePage({
   }
 
   return (
-    <div className="w-full mx-auto space-y-6 p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-2xl font-semibold">Timetable</h1>
+    <div className="w-full mx-auto p-4">
+      <section className="rounded-2xl bg-white p-6 shadow-sm sm:p-8 space-y-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <h1 className="text-2xl font-semibold">Timetable</h1>
 
-          <div
-            role="group"
-            aria-label="Select semester"
-            className="relative inline-grid grid-cols-2 bg-base-200 p-1 rounded-lg border border-base-300"
-          >
-            {/* Slider for semester control */}
-            <span
-              aria-hidden="true"
-              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-primary shadow-sm transition-transform duration-200 ease-out ${selectedSemester === SEMESTERS[1] ? "translate-x-full" : "translate-x-0"
-                }`}
-            />
-
-            {SEMESTERS.map((semester) => {
-              const isActive = selectedSemester === semester;
-              return (
-                <button
-                  key={semester}
-                  type="button"
-                  onClick={() => setSelectedSemester(semester)}
-                  aria-pressed={isActive}
-                  className={`relative z-10 px-3 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isActive ? "text-primary-content" : "text-base-content/70 hover:text-base-content"
-                    }`}
-                >
-                  {semester}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col items-end gap-2 shrink-0">
-          {savedTimetables.length === 0 ? (
-            <button
-              type="button"
-              disabled
-              className="btn btn-sm btn-outline"
+            <div
+              role="group"
+              aria-label="Select semester"
+              className="relative inline-grid grid-cols-2 bg-base-200 p-1 rounded-lg border border-base-300"
             >
-              Load Timetable
-            </button>
-          ) : (
-            <div className="dropdown dropdown-end">
+              {/* Slider for semester control */}
+              <span
+                aria-hidden="true"
+                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-primary shadow-sm transition-transform duration-200 ease-out ${selectedSemester === SEMESTERS[1] ? "translate-x-full" : "translate-x-0"
+                  }`}
+              />
+
+              {SEMESTERS.map((semester) => {
+                const isActive = selectedSemester === semester;
+                return (
+                  <button
+                    key={semester}
+                    type="button"
+                    onClick={() => setSelectedSemester(semester)}
+                    aria-pressed={isActive}
+                    className={`relative z-10 px-3 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isActive ? "text-primary-content" : "text-base-content/70 hover:text-base-content"
+                      }`}
+                  >
+                    {semester}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end gap-2 shrink-0">
+            {savedTimetables.length === 0 ? (
               <button
                 type="button"
-                tabIndex={0}
+                disabled
                 className="btn btn-sm btn-outline"
               >
                 Load Timetable
               </button>
+            ) : (
+              <div className="dropdown dropdown-end">
+                <button
+                  type="button"
+                  tabIndex={0}
+                  className="btn btn-sm btn-outline"
+                >
+                  Load Timetable
+                </button>
 
-              <ul
-                tabIndex={0}
-                className="dropdown-content menu bg-base-100 rounded-box z-30 w-60 p-2 shadow-lg border border-base-300 mt-1"
-              >
-                {savedTimetables.map((saved) => (
-                  <li key={saved.id} className="flex flex-row items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onLoadTimetable(saved.courses);
-                        document.activeElement?.blur();
-                      }}
-                      className="flex-1 text-left truncate"
-                    >
-                      {saved.name}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSavedTimetables((prev) => prev.filter((item) => item.id !== saved.id));
-                      }}
-                      aria-label={`Delete ${saved.name}`}
-                      className="btn btn-ghost btn-xs text-error px-1.5"
-                    >
-                      ✕
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+                <ul
+                  tabIndex={0}
+                  className="dropdown-content menu bg-base-100 rounded-box z-30 w-60 p-2 shadow-lg border border-base-300 mt-1"
+                >
+                  {savedTimetables.map((saved) => (
+                    <li key={saved.id} className="flex flex-row items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onLoadTimetable(saved.courses);
+                          document.activeElement?.blur();
+                        }}
+                        className="flex-1 text-left truncate"
+                      >
+                        {saved.name}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSavedTimetables((prev) => prev.filter((item) => item.id !== saved.id));
+                        }}
+                        aria-label={`Delete ${saved.name}`}
+                        className="btn btn-ghost btn-xs text-error px-1.5"
+                      >
+                        ✕
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-          {isNaming ? (
-            <form onSubmit={handleSave} className="flex items-center gap-2">
-              <input
-                type="text"
-                autoFocus
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                placeholder="Timetable name..."
-                className="input input-bordered input-sm"
-              />
-              <button type="submit" disabled={!draftName.trim()} className="btn btn-primary btn-sm">
-                Confirm
-              </button>
+            {isNaming ? (
+              <form onSubmit={handleSave} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  autoFocus
+                  value={draftName}
+                  onChange={(e) => setDraftName(e.target.value)}
+                  placeholder="Timetable name..."
+                  className="input input-bordered input-sm"
+                />
+                <button type="submit" disabled={!draftName.trim()} className="btn btn-primary btn-sm">
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsNaming(false);
+                    setDraftName("");
+                  }}
+                  className="btn btn-ghost btn-sm"
+                >
+                  Cancel
+                </button>
+              </form>
+            ) : (
               <button
                 type="button"
-                onClick={() => {
-                  setIsNaming(false);
-                  setDraftName("");
-                }}
-                className="btn btn-ghost btn-sm"
+                disabled={!canSave}
+                onClick={() => setIsNaming(true)}
+                className="btn btn-primary btn-sm"
               >
-                Cancel
+                Save Timetable
               </button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              disabled={!canSave}
-              onClick={() => setIsNaming(true)}
-              className="btn btn-primary btn-sm"
-            >
-              Save Timetable
-            </button>
-          )}
-        </div>
-      </div>
-
-      <ConflictBanner
-        conflicts={conflicts}
-        onSelectCourse={setSelectedCourseId}
-      />
-
-      <div className="grid grid-cols-8 w-full border-t border-l border-black">
-        {/* Empty top-left cell */}
-        <div className="col-span-1 h-10 border-b border-r border-black" />
-
-        {/* Header for days of the week */}
-        <div className="col-span-7 h-10 grid grid-cols-7">
-          {DAYS_OF_WEEK.map((day) => (
-            <div key={day} className="border-b border-r border-black flex justify-center items-center">
-              {day}
-            </div>
-          ))}
+            )}
+          </div>
         </div>
 
-        {/* Background grid */}
-        <div className="col-span-8 relative grid grid-cols-8">
-          {hours.map((hour) => (
-            <React.Fragment key={hour}>
-              <div className="col-span-1 h-20 border-b border-r border-black flex justify-center items-center">
-                {hour}
+        <ConflictBanner
+          conflicts={conflicts}
+          onSelectCourse={setSelectedCourseId}
+        />
+
+        <div className="grid grid-cols-8 w-full border-t border-l border-black">
+          {/* Empty top-left cell */}
+          <div className="col-span-1 h-10 border-b border-r border-black" />
+
+          {/* Header for days of the week */}
+          <div className="col-span-7 h-10 grid grid-cols-7">
+            {DAYS_OF_WEEK.map((day) => (
+              <div key={day} className="border-b border-r border-black flex justify-center items-center">
+                {day}
               </div>
-              <div className="col-span-7 grid grid-cols-7 h-20">
-                {Array.from({ length: 7 }).map((_, i) => (
-                  <div key={i} className="border-b border-r border-black" />
+            ))}
+          </div>
+
+          {/* Background grid */}
+          <div className="col-span-8 relative grid grid-cols-8">
+            {hours.map((hour) => (
+              <React.Fragment key={hour}>
+                <div className="col-span-1 h-20 border-b border-r border-black flex justify-center items-center">
+                  {hour}
+                </div>
+                <div className="col-span-7 grid grid-cols-7 h-20">
+                  {Array.from({ length: 7 }).map((_, i) => (
+                    <div key={i} className="border-b border-r border-black" />
+                  ))}
+                </div>
+              </React.Fragment>
+            ))}
+
+            {/* Overlay for section blocks */}
+            <div className="absolute inset-0 pointer-events-none grid grid-cols-8">
+              <div className="col-span-1" />
+              <div className="col-span-7 grid grid-cols-7">
+                {scheduleBlocks.map((block) => (
+                  <div
+                    key={block.id}
+                    className="relative h-full"
+                    style={{ gridColumnStart: block.gridColumnStart, gridRowStart: 1 }}
+                  >
+                    <ScheduleBlock block={block} onSelect={setSelectedCourseId} />
+                  </div>
                 ))}
               </div>
-            </React.Fragment>
-          ))}
-
-          {/* Overlay for section blocks */}
-          <div className="absolute inset-0 pointer-events-none grid grid-cols-8">
-            <div className="col-span-1" />
-            <div className="col-span-7 grid grid-cols-7">
-              {scheduleBlocks.map((block) => (
-                <div
-                  key={block.id}
-                  className="relative h-full"
-                  style={{ gridColumnStart: block.gridColumnStart, gridRowStart: 1 }}
-                >
-                  <ScheduleBlock block={block} onSelect={setSelectedCourseId} />
-                </div>
-              ))}
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Course details popup */}
-      <CourseModal
-        course={selectedCourse}
-        onClose={() => setSelectedCourseId(null)}
-        onToggleFavourite={onToggleFavourite}
-        onToggleAddedToTimetable={onToggleAddedToTimetable}
-        onSelectSection={onSelectSection}
-      />
+        {/* Course details popup */}
+        <CourseModal
+          course={selectedCourse}
+          onClose={() => setSelectedCourseId(null)}
+          onToggleFavourite={onToggleFavourite}
+          onToggleAddedToTimetable={onToggleAddedToTimetable}
+          onSelectSection={onSelectSection}
+        />
+      </section>
     </div>
   );
 }
