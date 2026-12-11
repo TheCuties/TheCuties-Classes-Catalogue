@@ -1,0 +1,34 @@
+# Firebase Authentication
+
+
+### What's the Concept
+
+
+### What Problem Does it Solve
+Authentication is important because web applications need a secure way to identify users. 
+Knowing a user's identity allows an app to save user data in the cloud and provide the same personalized experience across all of the user's devices. 
+Firebase Authentication solves this problem by providing a secure and reliable system for verifying user identities without requiring developers to build
+their own authentication systems. Firebase Authentication provides backend services, easy-to-use SDKs, and UI libraries to authenticate users. 
+It also supports authentication using passwords, phone numbers, federated identity providers like Google, Facebook and Twitter, and more making
+it easier for users to access an application. 
+
+### How it works
+Firebase user authentication works by getting authentication credentials from the user and sending them to Firebase Authentication SDK for verification.
+The authentication credentials can include the user’s email address and password or an OAuth token from an identity provider such as Google. 
+Firebase then verifies those credentials and if they are valid, it signs the user into the existing account or creates a new account if one doesn’t already exist.
+The application receives information about the user’s profile such as name, id, and profile picture. This information can be used to identify users and 
+personalize their experience.
+
+### Setting up Firebase Authentication
+To use Firebase Authentication, first, create a project through the Firebase console. Authentication can be enabled from the ‘Authentication’ section 
+of the console, where Google sign in or email/password sign in can be configured. Firebase manages everything related to users, authentication, and providers.
+There are also tools for viewing registered users, managing sign-in methods, and configuring features such as email verification and password recovery.
+
+### Why was it Chosen over the Alternatives
+
+
+### References
+- https://firebase.google.com/docs/auth
+- https://medium.com/swlh/firebase-101-authentication-6aaa874aa7c4
+- https://medium.com/@kaium.uddin2909/firebase-authentication-everything-you-need-to-know-da9bb07d5000
+
