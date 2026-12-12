@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Routes, Route } from 'react-router-dom';
 
 import Navbar from './components/Navbar.jsx';
@@ -8,12 +8,25 @@ import FavouritesPage from './pages/FavouritesPage.jsx';
 import TimetablePage from './pages/TimetablePage.jsx';
 import ReviewPage from "./pages/ReviewPage.jsx";
 import CourseDetailPage from './pages/CourseDetailPage.jsx';
+import { useAuth } from './context/AuthContext.jsx';
 import { formatTimeRange } from './utils/formatTime.js';
+import {
+  addFavouriteCode,
+  clearFavouriteCodes,
+  getFavouriteCodes,
+  removeFavouriteCode,
+} from './lib/userProfile.js';
 
 export default function App() {
 
+  const { user, signInWithGoogle } = useAuth();
+
   // Storing the list of courses that comes from the API
   const [courses, setCourses] = useState([]);
+
+  // Storing the list of favourite course codes that comes from Firestore
+  const [favouriteCodes, setFavouriteCodes] = useState([]);
+  const favouriteCodesRef = useRef([]);
 
   // Tracking whether we are still waiting for the API response
   const [loadStatus, setLoadStatus] = useState('loading');
@@ -38,9 +51,6 @@ export default function App() {
       })
       .then((data) => {
 
-        // Getting any previously favourited course IDs from localStorage
-        // If there are no favourite courses, it's an empty array
-        const favourites = JSON.parse(localStorage.getItem("favourites")) || [];
         const added = JSON.parse(localStorage.getItem("added")) || [];
 
         // Chosen section for each type, per course: { courseId: { Lecture: crn, Tutorial: crn } }
@@ -53,7 +63,7 @@ export default function App() {
           instructor: course.sections?.[0]?.instructor || "",
           schedule: course.sections?.[0]?.schedule || [],
           time: formatTimeRange(course.sections?.[0]?.startTime, course.sections?.[0]?.endTime),
-          isFavourite: favourites.includes(course.id),
+          isFavourite: favouriteCodesRef.current.includes(course.code),
           isAdded: added.includes(course.id),
           selectedSections: savedSelections[course.id] || {},
           room: course.sections?.[0]?.room || "",
@@ -82,29 +92,100 @@ export default function App() {
 
   }, []); // An empty array = only runs once in useEffect
 
-  // Adding toggleFavourite to toggle a course in/out of favourites
-  // and save to localStorage
+  // Query the signed-in user's favourite course codes from Firestore
+  // (users/{uid}.favourites) whenever the signed-in user changes.
+  useEffect(() => {
+    if (!user?.uid) {
+      setFavouriteCodes([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    getFavouriteCodes(user.uid)
+      .then((codes) => {
+        if (!cancelled) setFavouriteCodes(codes);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Failed to load favourite courses:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid]);
+
+  // Keep every course's star in sync with the favourite codes
+  useEffect(() => {
+    favouriteCodesRef.current = favouriteCodes;
+    setCourses((previousCourses) =>
+      previousCourses.map((course) => ({
+        ...course,
+        isFavourite: favouriteCodes.includes(course.code),
+      }))
+    );
+  }, [favouriteCodes]);
+
+  // Toggles a course in/out of the signed-in user's favourites using course code.
   const toggleFavourite = (id) => {
-    setCourses((previousCourses) => {
+    const course = courses.find((c) => c.id === id);
+    if (!course?.code) return;
 
-      const updated = previousCourses.map((course) =>
-        // Find the course that was clicked
-        course.id === id
-          // Change its favourite status
-          ? { ...course, isFavourite: !course.isFavourite }
-          // Leave all other courses unchanged
-          : course
+    if (!user) {
+      signInWithGoogle();
+      return;
+    }
+
+    const code = course.code;
+    const wasFavourite = course.isFavourite;
+
+    // Optimistic update, reverted if the Firestore write fails.
+    setFavouriteCodes((previous) =>
+      wasFavourite
+        ? previous.filter((c) => c !== code)
+        : [...previous, code]
+    );
+    setCourses((previousCourses) =>
+      previousCourses.map((c) =>
+        c.id === id ? { ...c, isFavourite: !wasFavourite } : c
+      )
+    );
+
+    const persist = wasFavourite
+      ? removeFavouriteCode(user.uid, code)
+      : addFavouriteCode(user.uid, code);
+
+    persist.catch((error) => {
+      console.error("Failed to save favourite course:", error);
+      setFavouriteCodes((previous) =>
+        wasFavourite
+          ? [...previous, code]
+          : previous.filter((c) => c !== code)
       );
+      setCourses((previousCourses) =>
+        previousCourses.map((c) =>
+          c.id === id ? { ...c, isFavourite: wasFavourite } : c
+        )
+      );
+    });
+  };
 
-      // Only keeping the IDs of favourite courses
-      const favouriteIds = updated
-        .filter((course) => course.isFavourite)
-        .map((course) => course.id);
+  // Removes every favourite from the signed-in user's Firestore document.
+  const clearFavourites = () => {
+    if (!user) return;
 
-      // Save favourite IDs to localStorage
-      localStorage.setItem("favourites", JSON.stringify(favouriteIds));
+    const previousCodes = favouriteCodes;
 
-      return updated;
+    setFavouriteCodes([]);
+    setCourses((previousCourses) =>
+      previousCourses.map((c) => ({ ...c, isFavourite: false }))
+    );
+
+    clearFavouriteCodes(user.uid).catch((error) => {
+      console.error("Failed to clear favourite courses:", error);
+      setFavouriteCodes(previousCodes);
     });
   };
 
@@ -228,8 +309,8 @@ export default function App() {
             path="/favourites"
             element={
               <FavouritesPage
-                courses={courses}
                 onToggleFavourite={toggleFavourite}
+                onClearFavourites={clearFavourites}
                 onToggleAddedToTimetable={toggleAddedToTimetable}
               />
             }

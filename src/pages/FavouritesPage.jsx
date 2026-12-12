@@ -1,15 +1,107 @@
 
+import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
+import { useAuth } from "../context/AuthContext.jsx";
+import { formatTimeRange } from "../utils/formatTime.js";
+import { getFavouriteCodes } from "../lib/userProfile.js";
 
-function FavouritesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }) {
-  const favouriteCourses = courses.filter(
-    (course) => course.isFavourite
-  );
+// Favourites page: queries the signed-in user's favourite course codes from 
+// Firestore users/{uid}.favourites and loads just those courses
+// from the API via GET /courses/sublist?l=<codes>. [we finally get to use this endpoint! :D ]
+function FavouritesPage({ onToggleFavourite, onClearFavourites, onToggleAddedToTimetable }) {
+  const { user, initialising, signInWithGoogle } = useAuth();
+
+  // Courses loaded from /courses/sublist for this user's favourite codes
+  const [favouriteCourses, setFavouriteCourses] = useState([]);
+
+  // "loading" | "ok" | "error"
+  const [loadStatus, setLoadStatus] = useState("loading");
+
+  useEffect(() => {
+    if (initialising) return;
+
+    if (!user) {
+      setFavouriteCourses([]);
+      setLoadStatus("ok");
+      return;
+    }
+
+    let cancelled = false;
+    setLoadStatus("loading");
+
+    getFavouriteCodes(user.uid)
+      .then((codes) => {
+        if (codes.length === 0) {
+          if (!cancelled) {
+            setFavouriteCourses([]);
+            setLoadStatus("ok");
+          }
+          return null;
+        }
+
+        return fetch(
+          `https://us-central1-classcatalogue.cloudfunctions.net/api/courses/sublist?l=${encodeURIComponent(codes.join(","))}`
+        ).then((response) => {
+          if (!response.ok) throw new Error(`HTTP Response: ${response.status}`);
+          return response.json();
+        });
+      })
+      .then((data) => {
+        if (cancelled || !data) return;
+
+        setFavouriteCourses(
+          data.map((course) => ({
+            ...course,
+            campus: course.sections?.[0]?.campus || "",
+            instructor: course.sections?.[0]?.instructor || "",
+            schedule: course.sections?.[0]?.schedule || [],
+            time: formatTimeRange(course.sections?.[0]?.startTime, course.sections?.[0]?.endTime),
+            isFavourite: true,
+            isAdded: false,
+            selectedSections: {},
+            room: course.sections?.[0]?.room || "",
+            crn: course.sections?.[0]?.crn || "",
+            type: course.sections?.[0]?.type || "",
+            sectionNumber: course.sections?.[0]?.sectionNumber || "",
+          }))
+        );
+        setLoadStatus("ok");
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("Failed to load favourite courses:", error);
+        setLoadStatus("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, initialising]);
+
+  // Unfavouriting from this page removes the card immediately (the App
+  // handler also removes the code from Firestore and unstar the course
+  // in the main list).
+  function handleToggleFavourite(id) {
+    setFavouriteCourses((previous) =>
+      previous.filter((course) => course.id !== id)
+    );
+    onToggleFavourite(id);
+  }
+
+  // The timetable button lives on App's course list; mirror the flip here
+  // so this page's copy of the card stays in step.
+  function handleToggleAddedToTimetable(id) {
+    setFavouriteCourses((previous) =>
+      previous.map((course) =>
+        course.id === id ? { ...course, isAdded: !course.isAdded } : course
+      )
+    );
+    onToggleAddedToTimetable(id);
+  }
 
   function clearAllFavourites() {
-    favouriteCourses.forEach((course) => {
-      onToggleFavourite(course.id);
-    });
+    setFavouriteCourses([]);
+    onClearFavourites();
   }
 
   return (
@@ -48,7 +140,40 @@ function FavouritesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }
       </section>
 
       {/* Favourite courses */}
-      {favouriteCourses.length === 0 ? (
+      {initialising || loadStatus === "loading" ? (
+        <section className="rounded-2xl border border-base-300 bg-white px-6 py-16 text-center shadow-sm">
+          <p className="text-base-content/70">Loading favourite courses...</p>
+        </section>
+      ) : loadStatus === "error" ? (
+        <section className="rounded-2xl border border-base-300 bg-white px-6 py-16 text-center shadow-sm">
+          <h2 className="text-2xl font-bold text-secondary">
+            Could Not Load Favourite Courses
+          </h2>
+
+          <p className="mt-2 text-base-content/60">
+            Something went wrong while loading your favourites. Please try again.
+          </p>
+        </section>
+      ) : !user ? (
+        <section className="rounded-2xl border border-base-300 bg-white px-6 py-16 text-center shadow-sm">
+          <h2 className="text-2xl font-bold text-secondary">
+            Sign In to See Your Favourites
+          </h2>
+
+          <p className="mt-2 text-base-content/60">
+            Favourite courses are saved to your account. Sign in, then star a
+            course to save it here.
+          </p>
+
+          <button
+            type="button"
+            className="btn btn-primary mt-4"
+            onClick={signInWithGoogle}
+          >
+            Sign in with Google
+          </button>
+        </section>
+      ) : favouriteCourses.length === 0 ? (
         <section className="rounded-2xl border border-base-300 bg-white px-6 py-16 text-center shadow-sm">
           <div className="mb-4 text-5xl text-amber-400" aria-hidden="true">
             ☆
@@ -68,8 +193,8 @@ function FavouritesPage({ courses, onToggleFavourite, onToggleAddedToTimetable }
             <CourseCard
               key={course.id}
               course={course}
-              onToggleFavourite={onToggleFavourite}
-              onToggleAddedToTimetable={onToggleAddedToTimetable}
+              onToggleFavourite={handleToggleFavourite}
+              onToggleAddedToTimetable={handleToggleAddedToTimetable}
             />
           ))}
         </div>
