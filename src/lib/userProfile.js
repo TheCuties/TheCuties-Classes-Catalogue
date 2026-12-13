@@ -26,7 +26,6 @@ export async function createUserDocument(user) {
     createdAt: serverTimestamp(),
     favourites: [],
     addedCourses: {},
-    reviews: [],
   });
 
   return true;
