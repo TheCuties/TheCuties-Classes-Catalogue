@@ -1,5 +1,6 @@
 // useParams reads the course code from the URL.
 import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 // Import the function that finds a course using the code in the URL
 import { findCourseBySlug } from "../utils/courseSlug.js";
@@ -7,17 +8,7 @@ import { findCourseBySlug } from "../utils/courseSlug.js";
 // Course info + sections (shared with the timetable popups)
 import CourseDetails from "../components/CourseDetails.jsx";
 
-// Loads this course's reviews from localStorage.
-// ReviewPage saves them under the key "reviews-course-<id>".
-function loadReviews(courseId) {
-  try {
-    const saved = localStorage.getItem(`reviews-course-${courseId}`);
-    return saved ? JSON.parse(saved) : [];
-  } catch {
-    // If localStorage is blocked or the data is broken, show no reviews
-    return [];
-  }
-}
+import { subscribeToCourseReviews } from "../lib/reviews.js";
 
 // Averages the star ratings in a list of reviews.
 // Returns 0 if the list is empty.
@@ -41,6 +32,15 @@ function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable
   // Read the course code from the URL.
   const { courseCode } = useParams();
   const course = findCourseBySlug(courses, courseCode);
+  
+  const [reviews, setReviews] = useState([]);
+  const courseId = course?.id;
+  useEffect(() => {
+    if (courseId == null) {
+      return;
+    }
+    return subscribeToCourseReviews(courseId, setReviews);
+  }, [courseId]);
 
   // No course matches the code -> show an error message
   if (!course) {
@@ -61,8 +61,6 @@ function CourseDetailPage({ courses, onToggleFavourite, onToggleAddedToTimetable
   
   const sections = course.sections || [];
 
-  // Reviews for the side panel
-  const reviews = loadReviews(course.id);
   const courseAverage = averageStars(reviews);
 
   // Rating for each section.

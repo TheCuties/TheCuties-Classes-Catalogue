@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom"  // lets you read the URL
-import { useState } from 'react';  // lets you store and update data inside the component
+import { useEffect, useState } from 'react';  // lets you store and update data inside the component
+import { addCourseReview, subscribeToCourseReviews } from "../lib/reviews.js";  // Firestore reviews collection
 
 function ReviewPage({ courses }) {
 
@@ -19,11 +20,12 @@ function ReviewPage({ courses }) {
 		return <h1>Course not found.</h1>;
 	}
 
-	// Load reviews from localStorage if there are any based on the id
-	const [reviews, setReviews] = useState(() => {
-		const saved = localStorage.getItem(`reviews-course-${id}`);
-		return saved ? JSON.parse(saved) : [];
-	});
+	// This course's reviews from Firestore, kept live by the subscription
+	const [reviews, setReviews] = useState([]);
+
+	useEffect(() => {
+		return subscribeToCourseReviews(id, setReviews);
+	}, [id]);
 
 	// State for the new review text input (stores text the user types)
 	const [newReview, setNewReview] = useState("");
@@ -101,8 +103,8 @@ function ReviewPage({ courses }) {
 	// State for the warning message if text area of stars are empty
 	const [errorMessage, setErrorMessage] = useState("");
 
-	// Add a review to the list and store to localStorage
-	function addReview() {
+	// Add a review to Firestore
+	async function addReview() {
 		// Don't add the review if the input is empty or if stars aren't selected and set error message
 		if (newReview.trim() === "" && newStars === 0) {
 			setErrorMessage("Please write a review and select a rating");
@@ -117,9 +119,9 @@ function ReviewPage({ courses }) {
 			return;
 		}
 
-		// Creates a new review object
+		// courseId/section say which course this review belongs to
 		const newReviewObj = {
-			id: Date.now(),
+			courseId: id,
 			text: newReview,
 			date: new Date().toLocaleDateString(),
 			stars: newStars,
@@ -128,12 +130,13 @@ function ReviewPage({ courses }) {
 			section: newSection || null
 		};
 
-		// Add the new review to the existing list
-		const updatedReviews = [...reviews, newReviewObj];
-		setReviews(updatedReviews);
-
-		// Save updated reviews to localStorage
-		localStorage.setItem(`reviews-course-${id}`, JSON.stringify(updatedReviews));
+		try {
+			await addCourseReview(newReviewObj);
+		} catch (error) {
+			console.error("Failed to save review:", error);
+			setErrorMessage("db down, tough luck :D");
+			return;
+		}
 		// Reset the input box, error message, selected stars, and tags
 		setNewReview("");
 		setErrorMessage("");
