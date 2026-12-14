@@ -1,6 +1,5 @@
 # Firebase Authentication
 
-
 ### What's the Concept
 Firebase Authentication is a cloud-based authentication service that allows applications to securely verify a user's identity.
 It supports multiple sign-in methods, including Google Sign-In, email and password, and other identity providers.
@@ -41,10 +40,16 @@ of the console, where Google sign in or email/password sign in can be configured
 There are also tools for viewing registered users, managing sign-in methods, and configuring features such as email verification and password recovery.
 
 ### Why was it Chosen over the Alternatives
-
+- We chose Firebase Authentication because we were already using Firebase for our course API. Since we were already familiar with it, it was easy to set up and it kept everything in one place.
+- Firebase provides Google sign in through its SDK, which allowed us to easily add it into our code.
+- Another reason we chose Firebase Authentication is because it came with a free plan option which allows up to 3,000 daily active users which is more than enough for this project.
+- An alternative we could have chosen is Auth0 which is good and even allows us to go up to 25,000 monthly active users, but it would run as a new, separate service we would need to set up and manage.
+- The last alternative would be building our own authentication system which would need to handle passwords, sessions, tokens, etc. which was not realistic given our time constraints during exam season.
 
 ### References
 - https://firebase.google.com/docs/auth
 - https://medium.com/swlh/firebase-101-authentication-6aaa874aa7c4
 - https://medium.com/@kaium.uddin2909/firebase-authentication-everything-you-need-to-know-da9bb07d5000
+- https://firebase.google.com/docs/auth/limits
+- https://auth0.com/pricing
 
