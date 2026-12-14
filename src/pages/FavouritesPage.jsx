@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatTimeRange } from "../utils/formatTime.js";
-import { getFavouriteCodes } from "../lib/userProfile.js";
+import { getAddedCourses, getFavouriteCodes } from "../lib/userProfile.js";
 
 // Favourites page: queries the signed-in user's favourite course codes from 
 // Firestore users/{uid}.favourites and loads just those courses
@@ -29,8 +29,8 @@ function FavouritesPage({ onToggleFavourite, onClearFavourites, onToggleAddedToT
     let cancelled = false;
     setLoadStatus("loading");
 
-    getFavouriteCodes(user.uid)
-      .then((codes) => {
+    Promise.all([getFavouriteCodes(user.uid), getAddedCourses(user.uid)])
+      .then(([codes, addedCourses]) => {
         if (codes.length === 0) {
           if (!cancelled) {
             setFavouriteCourses([]);
@@ -41,13 +41,16 @@ function FavouritesPage({ onToggleFavourite, onClearFavourites, onToggleAddedToT
 
         return fetch(
           `https://us-central1-classcatalogue.cloudfunctions.net/api/courses/sublist?l=${encodeURIComponent(codes.join(","))}`
-        ).then((response) => {
-          if (!response.ok) throw new Error(`HTTP Response: ${response.status}`);
-          return response.json();
-        });
+        )
+      .then((response) => {
+            if (!response.ok) throw new Error(`HTTP Response: ${response.status}`);
+            return response.json();
+          })
+          .then((data) => ({ data, addedCourses }));
       })
-      .then((data) => {
-        if (cancelled || !data) return;
+      .then((result) => {
+        if (cancelled || !result) return;
+        const { data, addedCourses } = result;
 
         setFavouriteCourses(
           data.map((course) => ({
@@ -57,8 +60,8 @@ function FavouritesPage({ onToggleFavourite, onClearFavourites, onToggleAddedToT
             schedule: course.sections?.[0]?.schedule || [],
             time: formatTimeRange(course.sections?.[0]?.startTime, course.sections?.[0]?.endTime),
             isFavourite: true,
-            isAdded: false,
-            selectedSections: {},
+            isAdded: course.code in addedCourses,
+            selectedSections: addedCourses[course.code]?.sections || {},
             room: course.sections?.[0]?.room || "",
             crn: course.sections?.[0]?.crn || "",
             type: course.sections?.[0]?.type || "",
