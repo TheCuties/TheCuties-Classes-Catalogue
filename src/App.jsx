@@ -14,7 +14,11 @@ import {
   addFavouriteCode,
   clearFavouriteCodes,
   getFavouriteCodes,
+  getAddedCourses,
+  removeAddedCourse,
   removeFavouriteCode,
+  setAddedCourse,
+  setAddedCourses,
 } from './lib/userProfile.js';
 
 export default function App() {
@@ -27,6 +31,10 @@ export default function App() {
   // Storing the list of favourite course codes that comes from Firestore
   const [favouriteCodes, setFavouriteCodes] = useState([]);
   const favouriteCodesRef = useRef([]);
+
+  // addedCourses from Firestore: { code: { sections: { Lecture: crn } } }
+  const [addedCoursesMap, setAddedCoursesMap] = useState({});
+  const addedCoursesRef = useRef({});
 
   // Tracking whether we are still waiting for the API response
   const [loadStatus, setLoadStatus] = useState('loading');
@@ -51,11 +59,6 @@ export default function App() {
       })
       .then((data) => {
 
-        const added = JSON.parse(localStorage.getItem("added")) || [];
-
-        // Chosen section for each type, per course: { courseId: { Lecture: crn, Tutorial: crn } }
-        const savedSelections = JSON.parse(localStorage.getItem("selectedSections")) || {};
-
         // Mapping API data into the structure used throughout the app
         const mappedCourses = data.map((course) => ({
           ...course,
@@ -64,8 +67,8 @@ export default function App() {
           schedule: course.sections?.[0]?.schedule || [],
           time: formatTimeRange(course.sections?.[0]?.startTime, course.sections?.[0]?.endTime),
           isFavourite: favouriteCodesRef.current.includes(course.code),
-          isAdded: added.includes(course.id),
-          selectedSections: savedSelections[course.id] || {},
+          isAdded: course.code in addedCoursesRef.current,
+          selectedSections: addedCoursesRef.current[course.code]?.sections || {},
           room: course.sections?.[0]?.room || "",
           crn: course.sections?.[0]?.crn || "",
           type: course.sections?.[0]?.type || "",
@@ -128,6 +131,43 @@ export default function App() {
     );
   }, [favouriteCodes]);
 
+  // Query addedCourses when the signed-in user changes.
+  useEffect(() => {
+    if (!user?.uid) {
+      setAddedCoursesMap({});
+      return;
+    }
+
+    let cancelled = false;
+
+    getAddedCourses(user.uid)
+      .then((added) => {
+        if (!cancelled) setAddedCoursesMap(added);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error("Failed to load added courses:", error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid]);
+
+  // Sync isAdded/selectedSections from addedCourses.
+  useEffect(() => {
+    addedCoursesRef.current = addedCoursesMap;
+    setCourses((previousCourses) =>
+      previousCourses.map((course) => ({
+        ...course,
+        isAdded: course.code in addedCoursesMap,
+        selectedSections:
+          addedCoursesMap[course.code]?.sections || course.selectedSections,
+      }))
+    );
+  }, [addedCoursesMap]);
+
   // Toggles a course in/out of the signed-in user's favourites using course code.
   const toggleFavourite = (id) => {
     const course = courses.find((c) => c.id === id);
@@ -189,78 +229,132 @@ export default function App() {
     });
   };
 
+  // Toggle a course in/out of addedCourses in Firestore.
   const toggleAddedToTimetable = (id) => {
-    setCourses((previousCourses) => {
+    const course = courses.find((c) => c.id === id);
+    if (!course?.code) return;
 
-      const updated = previousCourses.map((course) =>
-        // Find the course that was clicked
-        course.id === id
-          // Change its added status
-          ? { ...course, isAdded: !course.isAdded }
-          // Leave all other courses unchanged
-          : course
+    if (!user) {
+      signInWithGoogle();
+      return;
+    }
+
+    const code = course.code;
+    const wasAdded = course.isAdded;
+
+    // Optimistic update, reverted if the Firestore write fails. (IT BETTER NOT!!!!)
+    setAddedCoursesMap((previous) => {
+      const next = { ...previous };
+      if (wasAdded) delete next[code];
+      else next[code] = { sections: course.selectedSections || {} };
+      return next;
+    });
+    setCourses((previousCourses) =>
+      previousCourses.map((c) =>
+        c.id === id ? { ...c, isAdded: !wasAdded } : c
+      )
+    );
+
+    const persist = wasAdded
+      ? removeAddedCourse(user.uid, code)
+      : setAddedCourse(user.uid, code, course.selectedSections || {});
+
+    persist.catch((error) => {
+      console.error("Failed to save added course:", error);
+      setAddedCoursesMap((previous) => {
+        const next = { ...previous };
+        if (wasAdded) next[code] = { sections: course.selectedSections || {} };
+        else delete next[code];
+        return next;
+      });
+      setCourses((previousCourses) =>
+        previousCourses.map((c) =>
+          c.id === id ? { ...c, isAdded: wasAdded } : c
+        )
       );
-
-      // Only keeping the IDs of added courses
-      const addedIds = updated
-        .filter((course) => course.isAdded)
-        .map((course) => course.id);
-
-      // Save added IDs to localStorage
-      localStorage.setItem("added", JSON.stringify(addedIds));
-
-      return updated;
     });
   };
 
-  // Choosing a section (e.g. Lecture 002) for a course and saving it to localStorage
+  // Save the pick to Firestore if the course is on the timetable.
   const selectSection = (courseId, type, crn) => {
-    setCourses((previousCourses) => {
+    const course = courses.find((c) => c.id === courseId);
+    if (!course) return;
 
-      const updated = previousCourses.map((course) =>
-        course.id === courseId
-          ? { ...course, selectedSections: { ...course.selectedSections, [type]: crn } }
-          : course
+    const previousSections = course.selectedSections || {};
+    const nextSections = { ...previousSections, [type]: crn };
+
+    setCourses((previousCourses) =>
+      previousCourses.map((c) =>
+        c.id === courseId ? { ...c, selectedSections: nextSections } : c
+      )
+    );
+
+    if (!course.isAdded || !user) return;
+
+    const code = course.code;
+    setAddedCoursesMap((previous) =>
+      previous[code]
+        ? { ...previous, [code]: { sections: nextSections } }
+        : previous
+    );
+
+    setAddedCourse(user.uid, code, nextSections).catch((error) => {
+      console.error("Failed to save section choice:", error);
+      setCourses((previousCourses) =>
+        previousCourses.map((c) =>
+          c.id === courseId ? { ...c, selectedSections: previousSections } : c
+        )
       );
-
-      // Only save courses that have a choice, as { courseId: { type: crn } }
-      const selections = {};
-      updated.forEach((course) => {
-        if (Object.keys(course.selectedSections).length > 0) {
-          selections[course.id] = course.selectedSections;
-        }
-      });
-      localStorage.setItem("selectedSections", JSON.stringify(selections));
-
-      return updated;
+      setAddedCoursesMap((previous) =>
+        previous[code]
+          ? { ...previous, [code]: { sections: previousSections } }
+          : previous
+      );
     });
   };
 
   // Loading saved timetables
-  const loadTimetable = (loadedCourses) => {
-    const loadedById = new Map(loadedCourses.map((c) => [c.id, c]));
+  const loadTimetable = (savedAddedCourses) => {
+    if (!user) {
+      signInWithGoogle();
+      return;
+    }
 
-    setCourses((previousCourses) => {
-      const updated = previousCourses.map((course) => {
-        const savedCourse = loadedById.get(course.id);
+    const previousAdded = addedCoursesMap;
 
-        if (savedCourse) {
-          return {
-            ...savedCourse,
+    const updated = courses.map((course) =>
+      course.code in savedAddedCourses
+        ? {
+            ...course,
             isAdded: true,
-          };
-        }
+            selectedSections: savedAddedCourses[course.code].sections || {},
+          }
+        : { ...course, isAdded: false }
+    );
 
-        return { ...course, isAdded: false };
-      });
-
-      const addedIds = updated
+    const nextAdded = Object.fromEntries(
+      updated
         .filter((course) => course.isAdded)
-        .map((course) => course.id);
+        .map((course) => [
+          course.code,
+          { sections: course.selectedSections || {} },
+        ])
+    );
 
-      localStorage.setItem("added", JSON.stringify(addedIds));
+    setAddedCoursesMap(nextAdded);
+    setCourses(updated);
 
-      return updated;
+    setAddedCourses(user.uid, nextAdded).catch((error) => {
+      console.error("Failed to load timetable:", error);
+      setAddedCoursesMap(previousAdded);
+      setCourses((previousCourses) =>
+        previousCourses.map((course) => ({
+          ...course,
+          isAdded: course.code in previousAdded,
+          selectedSections:
+            previousAdded[course.code]?.sections || course.selectedSections,
+        }))
+      );
     });
   };
 

@@ -73,3 +73,51 @@ export async function clearFavouriteCodes(uid) {
     { merge: true }
   );
 }
+
+// addedCourses: { code: { sections: { Lecture: crn } } }
+
+//returns the signed-in user's addedCourses object, or {} if none
+export async function getAddedCourses(uid) {
+  if (!uid) return {};
+
+  const userSnap = await getDoc(doc(db, "users", uid));
+  return userSnap.data()?.addedCourses || {};
+}
+
+// Replace whole doc
+export async function setAddedCourses(uid, addedCourses) {
+  const userRef = doc(db, "users", uid);
+  const userSnap = await getDoc(userRef);
+  await setDoc(userRef, { ...userSnap.data(), addedCourses });
+}
+
+// adds/updates one course's sections in addedCourses
+export async function setAddedCourse(uid, code, sections) {
+  const addedCourses = await getAddedCourses(uid);
+  addedCourses[code] = { sections: sections || {} };
+  await setAddedCourses(uid, addedCourses);
+}
+
+// removes one course
+export async function removeAddedCourse(uid, code) {
+  const addedCourses = await getAddedCourses(uid);
+  delete addedCourses[code];
+  await setAddedCourses(uid, addedCourses);
+}
+
+// savedTimetables: [{ id, name, addedCourses: { code: { sections } } }]
+
+//returns the signed-in user's saved timetables, or [] if none
+export async function getSavedTimetables(uid) {
+  if (!uid) return [];
+
+  const userSnap = await getDoc(doc(db, "users", uid));
+  return userSnap.data()?.savedTimetables || [];
+}
+
+// Replace whole doc
+export async function setSavedTimetables(uid, savedTimetables) {
+  const userRef = doc(db, "users", uid);
+  const userSnap = await getDoc(userRef);
+  await setDoc(userRef, { ...userSnap.data(), savedTimetables });
+}
