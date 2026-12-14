@@ -2,7 +2,23 @@
 
 
 ### What's the Concept
+Firebase Authentication is a cloud-based authentication service that allows applications to securely verify a user's identity.
+It supports multiple sign-in methods, including Google Sign-In, email and password, and other identity providers.
 
+#### Firebase Authentication
+- **Google Sign-In**: Allows users to to log into an application using their Google account
+- **User ID (UID)**: A unique ID assigned to each user to connect them to their stored data
+- **User Information**: Provides details such as the user’s name, email, and profile picture
+- **Sign-In Status**:  Keeps track of whether a user is signed in or signed out
+- **Firebase Authentication**: A service that allows applications to verify users’ identities in a secure manner
+
+#### Cloud Firestore
+- **Database**: An organized place to store, manage, and retrieve information
+- **Firebase**: Google’s tool for building and managing apps
+- **Cloud Firestore**: Stores applications information in documents and collections
+- **Structured Query Language (SQl)**: A language used to store, retrieve, and manage data into tables
+- **NoSQL**: Stores data in flexible formats instead of tables (ex. Key-value pairs)   
+- **Security Rules**: Controls who can access the data
 
 ### What Problem Does it Solve
 Authentication is important because web applications need a secure way to identify users. 
