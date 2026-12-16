@@ -123,7 +123,7 @@ function CourseCard({ course, onToggleFavourite, onToggleAddedToTimetable }) {
                 : "btn btn-outline btn-primary flex-1"
             }
           >
-            {course.isAdded ? "Remove from Schedule" : "Add to Schedule"}
+            {course.isAdded ? "Remove Course" : "Add Course"}
           </button>
         </div>
 
