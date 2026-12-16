@@ -7,6 +7,11 @@ import {
   getScheduleConflicts,
 } from "../utils/scheduleBlocks.js";
 import CourseDetails from "../components/CourseDetails.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import {
+  getSavedTimetables,
+  setSavedTimetables as saveSavedTimetables,
+} from "../lib/userProfile.js";
 
 function CourseModal({ course, onClose, onToggleFavourite, onToggleAddedToTimetable, onSelectSection }) {
   useEffect(() => {
@@ -134,15 +139,11 @@ function TimetablePage({
     (_, i) => `${i + START_OF_DAY}:00 - ${i + START_OF_DAY + 1}:00`
   );
 
+  const { user, initialising } = useAuth();
+
   const [selectedCourseId, setSelectedCourseId] = useState(null);
 
-  const [savedTimetables, setSavedTimetables] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("savedTimetables") || "[]");
-    } catch {
-      return [];
-    }
-  });
+  const [savedTimetables, setSavedTimetables] = useState([]);
 
   const [isNaming, setIsNaming] = useState(false);
 
@@ -170,24 +171,69 @@ function TimetablePage({
     [courses, selectedCourseId]
   );
 
+  // Load saved timetables for the signed-in user.
   useEffect(() => {
-    localStorage.setItem("savedTimetables", JSON.stringify(savedTimetables));
-  }, [savedTimetables]);
+    if (initialising) return;
+
+    if (!user) {
+      setSavedTimetables([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    getSavedTimetables(user.uid)
+      .then((saved) => {
+        if (!cancelled) setSavedTimetables(saved);
+      })
+      .catch((error) => {
+        if (!cancelled) console.error("Failed to load saved timetables:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, initialising]);
 
   const canSave = scheduleBlocks.length > 0 && conflicts.length === 0;
+
+  function persistSavedTimetables(next) {
+    if (!user) return;
+    saveSavedTimetables(user.uid, next).catch((error) => {
+      console.error("Failed to save timetable:", error);
+      setSavedTimetables(savedTimetables);
+    });
+  }
 
   function handleSave(e) {
     e.preventDefault();
     const name = draftName.trim();
     if (!canSave || !name) return;
 
-    setSavedTimetables((prev) => [
-      ...prev,
-      { id: Date.now().toString(), name, courses: addedCourses },
-    ]);
+    const next = [
+      ...savedTimetables,
+      {
+        id: Date.now().toString(),
+        name,
+        addedCourses: Object.fromEntries(
+          addedCourses.map((course) => [
+            course.code,
+            { sections: course.selectedSections || {} },
+          ])
+        ),
+      },
+    ];
+    setSavedTimetables(next);
+    persistSavedTimetables(next);
 
     setDraftName("");
     setIsNaming(false);
+  }
+
+  function handleDeleteSavedTimetable(id) {
+    const next = savedTimetables.filter((item) => item.id !== id);
+    setSavedTimetables(next);
+    persistSavedTimetables(next);
   }
 
   return (
@@ -255,7 +301,7 @@ function TimetablePage({
                       <button
                         type="button"
                         onClick={() => {
-                          onLoadTimetable(saved.courses);
+                          onLoadTimetable(saved.addedCourses);
                           document.activeElement?.blur();
                         }}
                         className="flex-1 text-left truncate"
@@ -266,7 +312,7 @@ function TimetablePage({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSavedTimetables((prev) => prev.filter((item) => item.id !== saved.id));
+                          handleDeleteSavedTimetable(saved.id);
                         }}
                         aria-label={`Delete ${saved.name}`}
                         className="btn btn-ghost btn-xs text-error px-1.5"

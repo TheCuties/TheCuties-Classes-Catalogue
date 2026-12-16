@@ -1,5 +1,6 @@
 
 import { Link, NavLink } from 'react-router-dom';
+import AuthButton from './AuthButton.jsx';
 
 const LINKS = [
   { to: '/', label: 'Courses', end: true },
@@ -44,6 +45,8 @@ export default function Navbar() {
             {link.label}
           </NavLink>
         ))}
+
+        <AuthButton />
       </nav>
     </header>
   );
